@@ -1,0 +1,46 @@
+*.class
+
+# Package Files #
+*.jar
+*.war
+*.ear
+
+# Eclipse/mvn
+
+bin/
+target/
+.settings
+.project
+.classpath
+.metadata
+.gitignore
+.cache
+TestingProject
+Servers/
+
+.vscode
+*.log
+*sar_ws.log*
+magic.sh
+archiving-agent.lo*
+spatial-agent.lo*
+*.iml
+.idea
+.DS_Store
+
+dest.tmp
+
+# Files created by asset build
+web/public/frontend-v2/
+
+# Sonar related files
+.sonar
+.scannerwork
+
+# IntelliJ output folder
+out/
+
+# misc
+.python-version
+
+.pgdata

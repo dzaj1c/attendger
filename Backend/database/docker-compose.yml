@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:18
+    volumes:
+      - ./.pgdata/:/var/lib/postgresql
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=ts
+      - POSTGRES_PASSWORD=ts
+      - POSTGRES_DB=ts
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ts -d ts" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
