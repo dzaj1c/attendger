@@ -129,7 +129,7 @@ public class AdminController {
 	@PostMapping(value = "/courses", consumes = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<?> createCourse(@RequestBody CreateCourseRequest request) {
 		try {
-			Professor professor = professorRepository.findById(request.professorId())
+			Professor professor = professorRepository.findByUserId(request.professorId())
 					.orElseThrow(() -> new RuntimeException("Professor not found"));
 
 			Course course = courseService.createCourse(
@@ -159,7 +159,7 @@ public class AdminController {
 	@PutMapping(value = "/courses/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<?> updateCourse(@PathVariable Long id, @RequestBody UpdateCourseRequest request) {
 		try {
-			Professor professor = professorRepository.findById(request.professorId())
+			Professor professor = professorRepository.findByUserId(request.professorId())
 					.orElseThrow(() -> new RuntimeException("Professor not found"));
 
 			Course updatedCourse = courseService.updateCourse(
@@ -191,7 +191,7 @@ public class AdminController {
 	@PostMapping(value = "/enrollments", consumes = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<?> enrollStudent(@RequestBody EnrollStudentRequest request) {
 		try {
-			Student student = studentRepository.findById(request.studentId())
+			Student student = studentRepository.findByUserId(request.studentId())
 					.orElseThrow(() -> new RuntimeException("Student not found"));
 
 			Course course = courseService.findById(request.courseId())
@@ -212,7 +212,7 @@ public class AdminController {
 	@DeleteMapping(value = "/enrollments", consumes = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<?> unenrollStudent(@RequestBody UnenrollStudentRequest request) {
 		try {
-			Student student = studentRepository.findById(request.studentId())
+			Student student = studentRepository.findByUserId(request.studentId())
 					.orElseThrow(() -> new RuntimeException("Student not found"));
 
 			Course course = courseService.findById(request.courseId())
