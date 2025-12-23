@@ -104,6 +104,7 @@ public class UserService {
 		return createUser(username, password, firstName, lastName, email, index, role);
 	}
 
+	@Transactional
 	public User updateUser(Long id, String firstName, String lastName, String email, Role role) {
 		Optional<User> userOpt = userRepository.findById(id);
 		if (userOpt.isEmpty()) {
@@ -116,14 +117,53 @@ public class UserService {
 			throw new RuntimeException("Email already exists");
 		}
 
+		Role oldRole = user.getRole();
+
+		if (oldRole != role) {
+			handleRoleChange(user, oldRole, role);
+		}
+
 		user.setFirstName(firstName);
 		user.setLastName(lastName);
 		user.setEmail(email);
 		user.setRole(role);
 
-		return userRepository.save(user);
+
+        return userRepository.save(user);
 	}
 
+	private void handleRoleChange(User user, Role oldRole, Role newRole) {
+		switch (oldRole) {
+			case STUDENT -> {
+				studentRepository.findByUser(user).ifPresent(student -> {
+					attendanceService.deleteByStudent(student);
+					enrollmentService.deleteByStudent(student);
+					studentRepository.delete(student);
+				});
+			}
+			case PROFESSOR -> {
+				professorRepository.findByUser(user).ifPresent(professor -> {
+					List<Course> courses = courseService.findByProfessor(professor);
+					if (!courses.isEmpty()) {
+						throw new RuntimeException("Cannot change role: Professor is still assigned to courses.");
+					}
+					professorRepository.delete(professor);
+				});
+			}
+			case ADMINISTRATOR -> administratorRepository.findByUser(user)
+					.ifPresent(administratorRepository::delete);
+		}
+
+		// Add to new repository
+		switch (newRole) {
+			case STUDENT -> studentRepository.save(new Student(user, "DEFAULT_INDEX")); // You might need to handle the index
+			case PROFESSOR -> professorRepository.save(new Professor(user));
+			case ADMINISTRATOR -> administratorRepository.save(new Administrator(user));
+			case DEVELOPER -> throw new IllegalArgumentException("Cannot transition to Developer role");
+		}
+	}
+
+	@Transactional
 	public User updateUserWithPermissionCheck(Long id, String firstName, String lastName, String email, Role role, User currentUser) {
 		Optional<User> userOpt = userRepository.findById(id);
 		if (userOpt.isEmpty()) {

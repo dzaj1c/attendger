@@ -1,3 +1,4 @@
+// components/login-form.tsx
 "use client"
 
 import type React from "react"
@@ -9,70 +10,41 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { AlertCircle } from "lucide-react"
-import { TwoFactorVerification } from "@/components/two-factor-verification"
-import { TwoFactorSetup } from "@/components/two-factor-setup"
+import { AlertCircle, Loader2 } from "lucide-react"
+import { authAPI } from "@/lib/api"
 
 export function LoginForm() {
   const router = useRouter()
-  const [email, setEmail] = useState("")
+  const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
-  const [requiresTwoFactor, setRequiresTwoFactor] = useState(false)
-  const [needsTwoFactorSetup, setNeedsTwoFactorSetup] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError("")
     setLoading(true)
 
-    // Simulated authentication - replace with actual API call
-    setTimeout(() => {
-      // Demo credentials
-      if (email === "student@example.com" && password === "student") {
-        router.push("/student/dashboard")
-      } else if (email === "profesor@example.com" && password === "profesor") {
+    try {
+      const user = await authAPI.login({ username, password })
+      await new Promise(resolve => setTimeout(resolve, 200));
+      localStorage.setItem("username", user.username);
+      // Redirect based on role
+      if (user.role === "ADMINISTRATOR" || user.role === "DEVELOPER") {
+        router.push("/admin/dashboard")
+      } else if (user.role === "PROFESSOR") {
         router.push("/professor/dashboard")
-      } else if (email === "admin@example.com" && password === "admin") {
-        setRequiresTwoFactor(true)
-        setLoading(false)
-      } else if (email === "newadmin@example.com" && password === "admin") {
-        setNeedsTwoFactorSetup(true)
-        setLoading(false)
+      } else if (user.role === "STUDENT") {
+        router.push("/student/dashboard")
       } else {
-        setError("Pogrešna email adresa ili lozinka")
-        setLoading(false)
+        // Fallback for unknown roles
+        router.push("/dashboard")
       }
-    }, 1000)
-  }
-
-  const handleTwoFactorSuccess = () => {
-    router.push("/admin/dashboard")
-  }
-
-  const handleTwoFactorCancel = () => {
-    setRequiresTwoFactor(false)
-    setEmail("")
-    setPassword("")
-  }
-
-  const handleTwoFactorSetupComplete = () => {
-    router.push("/admin/dashboard")
-  }
-
-  const handleTwoFactorSetupSkip = () => {
-    setNeedsTwoFactorSetup(false)
-    setEmail("")
-    setPassword("")
-  }
-
-  if (needsTwoFactorSetup) {
-    return <TwoFactorSetup onComplete={handleTwoFactorSetupComplete} onSkip={handleTwoFactorSetupSkip} />
-  }
-
-  if (requiresTwoFactor) {
-    return <TwoFactorVerification onSuccess={handleTwoFactorSuccess} onCancel={handleTwoFactorCancel} />
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Pogrešno korisničko ime ili lozinka")
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -91,14 +63,14 @@ export function LoginForm() {
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="username">Korisničko ime</Label>
             <Input
-              id="email"
-              type="email"
-              placeholder="ime.prezime@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              id="username"
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
               required
+              disabled={loading}
             />
           </div>
 
@@ -110,20 +82,14 @@ export function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
+              disabled={loading}
             />
           </div>
 
           <Button type="submit" className="w-full" disabled={loading}>
+            {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
             {loading ? "Prijava u toku..." : "Prijavi se"}
           </Button>
-
-          <div className="text-xs text-muted-foreground mt-4 p-3 bg-muted/50 rounded-md">
-            <p className="font-semibold mb-2">Demo pristupni podaci:</p>
-            <p>Student: student@example.com / student</p>
-            <p>Profesor: profesor@example.com / profesor</p>
-            <p>Admin: admin@example.com / admin (2FA kod: 123456)</p>
-            <p>Novi admin: newadmin@example.com / admin (2FA setup)</p>
-          </div>
         </form>
       </CardContent>
     </Card>

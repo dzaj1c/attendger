@@ -1,21 +1,92 @@
+// components/admin/admin-dashboard.tsx
 "use client"
 
+import { useState, useEffect, useRef } from "react"
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Users, BookOpen, LogOut, User, Settings } from "lucide-react"
+import { Users, BookOpen, LogOut, User, Settings, Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { UserManagement } from "@/components/admin/user-management"
 import { CourseManagement } from "@/components/admin/course-management"
+import { authAPI, userAPI, courseAPI, type User as UserType, type Course } from "@/lib/api"
+import { useToast } from "@/hooks/use-toast"
+import { set } from "date-fns"
 
 export function AdminDashboard() {
   const router = useRouter()
+  const { toast } = useToast()
+  const [loading, setLoading] = useState(false)
+  const [users, setUsers] = useState<UserType[]>([])
+  const [courses, setCourses] = useState<Course[]>([])
+  const [professors, setProfessors] = useState<UserType[]>([])
+  const [currentUsername, setCurrentUsername] = useState<string>("Administrator")
+  const hasLoadedRef = useRef(false)
 
-  const stats = [
-    { label: "Ukupno korisnika", value: "156", icon: Users, color: "text-blue-600" },
-    { label: "Aktivnih kurseva", value: "24", icon: BookOpen, color: "text-green-600" },
-    { label: "Profesora", value: "18", icon: User, color: "text-purple-600" },
-    { label: "Studenata", value: "138", icon: Users, color: "text-orange-600" },
+  useEffect(() => {
+    if (!hasLoadedRef.current) {
+      hasLoadedRef.current = true
+      loadData()
+    }
+    const userData = localStorage.getItem("username")
+    setCurrentUsername(userData ? userData : "Administrator")
+  }, [])
+
+  const loadData = async () => {
+    try {
+      setLoading(true)
+      
+      // Load users first
+      const usersData = await userAPI.getAll()
+      setUsers(usersData)
+      
+      // Filter professors from users
+      const profsData = usersData.filter(u => u.role === "PROFESSOR")
+      setProfessors(profsData)
+      
+      // Then load courses
+      const coursesData = await courseAPI.getAll()
+      setCourses(coursesData)
+    } catch (error) {
+      toast({
+        title: "Greška",
+        description: "Nije moguće učitati podatke",
+        variant: "destructive",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleLogout = async () => {
+    try {
+      await authAPI.logout()
+      toast({
+        title: "Odjavljeni ste",
+        description: "Uspješno ste se odjavili sa sistema",
+      })
+      router.push("/")
+    } catch (error) {
+      toast({
+        title: "Greška",
+        description: "Nije moguće odjaviti se",
+        variant: "destructive",
+      })
+    }
+  }
+
+  const stats = {
+    totalUsers: users.filter(user => user.role !== "DEVELOPER").length,
+    activeCourses: courses.length,
+    professors: users.filter(u => u.role === "PROFESSOR").length,
+    students: users.filter(u => u.role === "STUDENT").length,
+  }
+
+  const statsData = [
+    { label: "Ukupno korisnika", value: stats.totalUsers.toString(), icon: Users, color: "text-blue-600" },
+    { label: "Aktivnih kurseva", value: stats.activeCourses.toString(), icon: BookOpen, color: "text-green-600" },
+    { label: "Profesora", value: stats.professors.toString(), icon: User, color: "text-purple-600" },
+    { label: "Studenata", value: stats.students.toString(), icon: Users, color: "text-orange-600" },
   ]
 
   return (
@@ -27,11 +98,11 @@ export function AdminDashboard() {
               <Settings className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h2 className="font-semibold">Administrator</h2>
+              <h2 className="font-semibold">{currentUsername}</h2>
               <p className="text-sm text-muted-foreground">Sistemski panel</p>
             </div>
           </div>
-          <Button variant="ghost" size="sm" onClick={() => router.push("/")}>
+          <Button variant="ghost" size="sm" onClick={handleLogout}>
             <LogOut className="w-4 h-4 mr-2" />
             Odjava
           </Button>
@@ -45,14 +116,16 @@ export function AdminDashboard() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-8">
-          {stats.map((stat) => (
+          {statsData.map((stat) => (
             <Card key={stat.label}>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardDescription>{stat.label}</CardDescription>
                 <stat.icon className={`w-4 h-4 ${stat.color}`} />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stat.value}</div>
+                <div className="text-2xl font-bold">
+                  {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : stat.value}
+                </div>
               </CardContent>
             </Card>
           ))}
@@ -71,11 +144,16 @@ export function AdminDashboard() {
           </TabsList>
 
           <TabsContent value="users">
-            <UserManagement />
+            <UserManagement users={users} loading={loading} onRefresh={loadData} />
           </TabsContent>
 
           <TabsContent value="courses">
-            <CourseManagement />
+            <CourseManagement 
+              courses={courses} 
+              professors={professors}
+              loading={loading} 
+              onRefresh={loadData} 
+            />
           </TabsContent>
         </Tabs>
       </main>
