@@ -10,7 +10,8 @@ import { BookOpen, LogOut, User, Users, BarChart3, Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { SessionManagement } from "@/components/professor/session-management"
 import { AttendanceReports } from "@/components/professor/attendance-reports"
-import { authAPI, professorAPI, type Course } from "@/lib/api"
+import { authAPI, professorAPI} from "@/lib/api"
+import {type Course } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 
 export function ProfessorDashboard() {

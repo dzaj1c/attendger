@@ -9,9 +9,10 @@ import { Users, BookOpen, LogOut, User, Settings, Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { UserManagement } from "@/components/admin/user-management"
 import { CourseManagement } from "@/components/admin/course-management"
-import { authAPI, userAPI, courseAPI, type User as UserType, type Course } from "@/lib/api"
+import { authAPI, userAPI, courseAPI} from "@/lib/api"
+import {type User as UserType, type Course } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
-import { set } from "date-fns"
+
 
 export function AdminDashboard() {
   const router = useRouter()
@@ -20,7 +21,8 @@ export function AdminDashboard() {
   const [users, setUsers] = useState<UserType[]>([])
   const [courses, setCourses] = useState<Course[]>([])
   const [professors, setProfessors] = useState<UserType[]>([])
-  const [currentUsername, setCurrentUsername] = useState<string>("Administrator")
+  const [firstName, setFirstName] = useState<string>("Administrator")
+  const [lastName, setLastName] = useState<string>("Sistema")
   const hasLoadedRef = useRef(false)
 
   useEffect(() => {
@@ -28,8 +30,10 @@ export function AdminDashboard() {
       hasLoadedRef.current = true
       loadData()
     }
-    const userData = localStorage.getItem("username")
-    setCurrentUsername(userData ? userData : "Administrator")
+    const firstName = localStorage.getItem("firstName")
+    const lastName = localStorage.getItem("lastName")
+    setFirstName(firstName ? firstName : "Administrator")
+    setLastName(lastName ? lastName : "Sistema")
   }, [])
 
   const loadData = async () => {
@@ -98,7 +102,7 @@ export function AdminDashboard() {
               <Settings className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h2 className="font-semibold">{currentUsername}</h2>
+              <h2 className="font-semibold">{firstName} {lastName}</h2>
               <p className="text-sm text-muted-foreground">Sistemski panel</p>
             </div>
           </div>

@@ -28,7 +28,8 @@ export function LoginForm() {
     try {
       const user = await authAPI.login({ username, password })
       await new Promise(resolve => setTimeout(resolve, 200));
-      localStorage.setItem("username", user.username);
+      localStorage.setItem("firstName", user.firstName);
+      localStorage.setItem("lastName", user.lastName);
       // Redirect based on role
       if (user.role === "ADMINISTRATOR" || user.role === "DEVELOPER") {
         router.push("/admin/dashboard")

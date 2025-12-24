@@ -109,6 +109,24 @@ public class StudentController {
 		}
 	}
 
+	@GetMapping("/courses")
+	public ResponseEntity<?> getMyEnrolledCourses() {
+		try {
+			Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+			User currentUser = (User) authentication.getPrincipal();
+
+			Student student = studentRepository.findByUser(currentUser)
+					.orElseThrow(() -> new RuntimeException("Student profile not found"));
+
+			List<Course> enrolledCourses = enrollmentService.getEnrolledCoursesForStudent(student);
+
+			return ResponseEntity.ok(enrolledCourses);
+		} catch (RuntimeException e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(new ErrorResponse(e.getMessage()));
+		}
+	}
+
 	public record RegisterAttendanceRequest(
 			String sessionCode
 	) {}

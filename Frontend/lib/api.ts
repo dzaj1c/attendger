@@ -1,109 +1,13 @@
 // lib/api.ts
+import { 
+  User, Course, EnrolledCourses, CourseSession, Attendance, 
+  LoginRequest, CreateUserRequest, UpdateUserRequest, 
+  CreateCourseRequest, UpdateCourseRequest, EnrollmentRequest, 
+  UpdateAttendanceRequest, RegisterAttendanceRequest, 
+  StudentAttendanceReport, EnrolledStudent 
+} from './types';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:9000/api/v1';
-
-// Types
-export type Role = 'STUDENT' | 'PROFESSOR' | 'ADMINISTRATOR' | 'DEVELOPER';
-
-export interface User {
-  id: number;
-  username: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: Role;
-  index?: string;
-}
-
-export interface Course {
-  id: number;
-  name: string;
-  code: string;
-  professor: {
-    id: number;
-    username: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    role: Role;
-  };
-}
-
-export interface CourseSession {
-  id: number;
-  course: Course;
-  sessionStartTime: string;
-  sessionEndTime: string | null;
-  sessionCode: string;
-}
-
-export interface Attendance {
-  id: number;
-  student: User;
-  courseSession: CourseSession;
-  timestamp: string;
-  present: boolean;
-}
-
-export interface LoginRequest {
-  username: string;
-  password: string;
-}
-
-export interface CreateUserRequest {
-  username: string;
-  password: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  index?: string;
-  role: Role;
-}
-
-export interface UpdateUserRequest {
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: Role;
-}
-
-export interface CreateCourseRequest {
-  name: string;
-  code: string;
-  professorId: number;
-}
-
-export interface UpdateCourseRequest {
-  name: string;
-  code: string;
-  professorId: number;
-}
-
-export interface EnrollmentRequest {
-  studentId: number;
-  courseId: number;
-}
-
-export interface UpdateAttendanceRequest {
-  present: boolean;
-}
-
-export interface StudentAttendanceReport {
-  firstName: string;
-  lastName: string;
-  studentIndex: string;
-  totalSessions: number;
-  attendedSessions: number;
-  attendancePercentage: number;
-}
-
-// Interface for a simplified Student view (often used in course lists)
-export interface EnrolledStudent {
-  id: number;
-  firstName: string;
-  lastName: string;
-  index: string;
-  email: string;
-}
 
 // API Helper
 async function fetchAPI(endpoint: string, options: RequestInit = {}) {
@@ -239,7 +143,7 @@ export const professorAPI = {
       body: JSON.stringify(data),
     }),
 
-    getCourseStudents: (courseId: number): Promise<EnrolledStudent[]> => 
+  getCourseStudents: (courseId: number): Promise<EnrolledStudent[]> => 
     fetchAPI(`/professor/courses/${courseId}/students`),
 
   getCourseSessions: (courseId: number): Promise<CourseSession[]> => 
@@ -247,4 +151,19 @@ export const professorAPI = {
 
   getCourseAttendanceReport: (courseId: number): Promise<StudentAttendanceReport[]> => 
     fetchAPI(`/professor/courses/${courseId}/attendance-report`),
+};
+
+// Student API
+export const studentAPI = {
+  getMyCourses: (): Promise<EnrolledCourses[]> => 
+    fetchAPI('/student/courses'),
+
+  registerAttendance: (data: RegisterAttendanceRequest): Promise<Attendance> => 
+    fetchAPI('/student/attendance', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  getMyAttendanceForCourse: (courseId: number): Promise<Attendance[]> => 
+    fetchAPI(`/student/courses/${courseId}/attendance`),
 };

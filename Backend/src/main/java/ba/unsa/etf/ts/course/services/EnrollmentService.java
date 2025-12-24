@@ -64,4 +64,12 @@ public class EnrollmentService {
                 .map(Enrollment::getStudent)
                 .toList();
     }
+
+    public List<Course> getEnrolledCoursesForStudent(Student student) {
+        List<Enrollment> enrollments = enrollmentRepository.findByStudent(student);
+
+        return enrollments.stream()
+                .map(Enrollment::getCourse)
+                .toList();
+    }
 }

@@ -1,28 +1,23 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { CheckCircle2, AlertCircle } from "lucide-react"
-
-interface Course {
-  id: number
-  name: string
-  code: string
-}
+import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react"
+import { studentAPI} from "@/lib/api"
+import {type EnrolledCourses, type Course} from "@/lib/types"
+import { useToast } from "@/hooks/use-toast"
 
 interface AttendanceCodeFormProps {
-  courses: Course[]
+  courses: EnrolledCourses[]
 }
 
 export function AttendanceCodeForm({ courses }: AttendanceCodeFormProps) {
-  const [selectedCourse, setSelectedCourse] = useState("")
+  const { toast } = useToast()
   const [code, setCode] = useState("")
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState("")
@@ -32,26 +27,57 @@ export function AttendanceCodeForm({ courses }: AttendanceCodeFormProps) {
     e.preventDefault()
     setError("")
     setSuccess(false)
-    setLoading(true)
 
-    // Simulate API call
-    setTimeout(() => {
-      if (code === "123456") {
-        setSuccess(true)
-        setCode("")
-        setSelectedCourse("")
-      } else {
+    if (!code || code.length === 0) {
+      setError("Molimo unesite kod")
+      return
+    }
+
+    try {
+      setLoading(true)
+      
+      await studentAPI.registerAttendance({
+        sessionCode: code.trim()
+      })
+      
+      setSuccess(true)
+      setCode("")
+      
+      toast({
+        title: "Uspjeh",
+        description: "Prisustvo uspješno evidentirano!",
+      })
+      
+      // Hide success message after 3 seconds
+      setTimeout(() => {
+        setSuccess(false)
+      }, 3000)
+      
+    } catch (err) {
+      console.error("Error registering attendance:", err)
+      if(err instanceof Error && err.message === "Invalid session code"){
         setError("Neispravan kod ili sesija nije aktivna")
+        err.message = "Neispravan kod ili sesija nije aktivna"
       }
+      else {
+        setError(err instanceof Error ? err.message : "Neispravan kod ili sesija nije aktivna")
+      }
+      
+      toast({
+        title: "Greška",
+        description: err instanceof Error ? err.message : "Neispravan kod ili sesija nije aktivna",
+        variant: "destructive",
+      })
+    } finally {
       setLoading(false)
-    }, 1000)
+    }
   }
 
   return (
     <Card className="max-w-2xl">
       <CardHeader>
         <CardTitle>Upis prisustva</CardTitle>
-        <CardDescription>Odaberite kurs i unesite kod koji je profesor podijelio</CardDescription>
+        <CardDescription>Unesite kod sesije koji je profesor podijelio</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -70,37 +96,30 @@ export function AttendanceCodeForm({ courses }: AttendanceCodeFormProps) {
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="course">Kurs</Label>
-            <Select value={selectedCourse} onValueChange={setSelectedCourse} required>
-              <SelectTrigger id="course">
-                <SelectValue placeholder="Odaberite kurs" />
-              </SelectTrigger>
-              <SelectContent>
-                {courses.map((course) => (
-                  <SelectItem key={course.id} value={course.id.toString()}>
-                    {course.code} - {course.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="code">Kod prisustva</Label>
+            <Label htmlFor="code">Kod sesije</Label>
             <Input
               id="code"
               type="text"
-              placeholder="Unesite 6-cifreni kod"
+              placeholder="Unesite kod sesije"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              maxLength={6}
+              disabled={loading}
               required
             />
-            <p className="text-xs text-muted-foreground">Demo kod: 123456</p>
+            <p className="text-xs text-muted-foreground">
+              Profesor će podijeliti kod tokom predavanja
+            </p>
           </div>
 
-          <Button type="submit" disabled={loading || !selectedCourse || !code}>
-            {loading ? "Upis u toku..." : "Evidentiraj prisustvo"}
+          <Button type="submit" disabled={loading || !code}>
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Upis u toku...
+              </>
+            ) : (
+              "Evidentiraj prisustvo"
+            )}
           </Button>
         </form>
       </CardContent>

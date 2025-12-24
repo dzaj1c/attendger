@@ -9,7 +9,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ArrowLeft, Users, Calendar, BarChart3, Loader2, CheckCircle2, XCircle } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { Progress } from "@/components/ui/progress"
-import { professorAPI, type Course, type CourseSession, type StudentAttendanceReport } from "@/lib/api"
+import { professorAPI} from "@/lib/api"
+import {type Course, type CourseSession, type StudentAttendanceReport } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 import { format } from "date-fns"
 

@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { CheckCircle2, Copy, PlayCircle, StopCircle, Clock, Loader2 } from "lucide-react"
-import { professorAPI, type Course, type CourseSession, type Attendance } from "@/lib/api"
+import { professorAPI} from "@/lib/api"
+import {type Course, type CourseSession, type Attendance } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 
 interface SessionManagementProps {
