@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, UserPlus, X, Search, Loader2 } from "lucide-react"
 import Link from "next/link"
-import { courseAPI, userAPI, enrollmentAPI, type Course, type User } from "@/lib/api"
+import { courseAPI, userAPI, enrollmentAPI} from "@/lib/api"
+import { type Course, type User} from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 
 export default function CourseManagementPage({ params }: { params: Promise<{ id: string }> }) {

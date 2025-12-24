@@ -12,7 +12,8 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Plus, Edit, Trash2, Users, Loader2 } from "lucide-react"
-import { courseAPI, userAPI, enrollmentAPI, type Course, type User } from "@/lib/api"
+import { courseAPI, userAPI, enrollmentAPI} from "@/lib/api"
+import {type Course, type User } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 
 
