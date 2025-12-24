@@ -28,6 +28,22 @@ export interface Course {
   };
 }
 
+export interface CourseSession {
+  id: number;
+  course: Course;
+  sessionStartTime: string;
+  sessionEndTime: string | null;
+  sessionCode: string;
+}
+
+export interface Attendance {
+  id: number;
+  student: User;
+  courseSession: CourseSession;
+  timestamp: string;
+  present: boolean;
+}
+
 export interface LoginRequest {
   username: string;
   password: string;
@@ -65,6 +81,28 @@ export interface UpdateCourseRequest {
 export interface EnrollmentRequest {
   studentId: number;
   courseId: number;
+}
+
+export interface UpdateAttendanceRequest {
+  present: boolean;
+}
+
+export interface StudentAttendanceReport {
+  firstName: string;
+  lastName: string;
+  studentIndex: string;
+  totalSessions: number;
+  attendedSessions: number;
+  attendancePercentage: number;
+}
+
+// Interface for a simplified Student view (often used in course lists)
+export interface EnrolledStudent {
+  id: number;
+  firstName: string;
+  lastName: string;
+  index: string;
+  email: string;
 }
 
 // API Helper
@@ -173,4 +211,40 @@ export const enrollmentAPI = {
 
   getCourseEnrollments: (courseId: number): Promise<User[]> => 
     fetchAPI(`/admin/enrollments/course/${courseId}`),
+};
+
+// Professor API
+export const professorAPI = {
+  getCourses: (): Promise<Course[]> => 
+    fetchAPI('/professor/courses'),
+
+  openSession: (courseId: number): Promise<CourseSession> => 
+    fetchAPI(`/professor/courses/${courseId}/sessions`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    }),
+
+  closeSession: (sessionId: number): Promise<CourseSession> => 
+    fetchAPI(`/professor/sessions/${sessionId}/close`, {
+      method: 'PUT',
+      body: JSON.stringify({}),
+    }),
+
+  getSessionAttendance: (sessionId: number): Promise<Attendance[]> => 
+    fetchAPI(`/professor/sessions/${sessionId}/attendance`),
+
+  updateAttendanceStatus: (attendanceId: number, data: UpdateAttendanceRequest): Promise<Attendance> => 
+    fetchAPI(`/professor/attendance/${attendanceId}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+
+    getCourseStudents: (courseId: number): Promise<EnrolledStudent[]> => 
+    fetchAPI(`/professor/courses/${courseId}/students`),
+
+  getCourseSessions: (courseId: number): Promise<CourseSession[]> => 
+    fetchAPI(`/professor/courses/${courseId}/sessions`),
+
+  getCourseAttendanceReport: (courseId: number): Promise<StudentAttendanceReport[]> => 
+    fetchAPI(`/professor/courses/${courseId}/attendance-report`),
 };

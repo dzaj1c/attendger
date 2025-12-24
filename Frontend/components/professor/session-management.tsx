@@ -1,55 +1,149 @@
+// components/professor/session-management.tsx
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { CheckCircle2, Copy, PlayCircle, StopCircle, Clock } from "lucide-react"
-
-interface Course {
-  id: number
-  name: string
-  code: string
-}
+import { CheckCircle2, Copy, PlayCircle, StopCircle, Clock, Loader2 } from "lucide-react"
+import { professorAPI, type Course, type CourseSession, type Attendance } from "@/lib/api"
+import { useToast } from "@/hooks/use-toast"
 
 interface SessionManagementProps {
   courses: Course[]
+  onRefresh: () => void
 }
 
-export function SessionManagement({ courses }: SessionManagementProps) {
+export function SessionManagement({ courses, onRefresh }: SessionManagementProps) {
   const [selectedCourse, setSelectedCourse] = useState("")
-  const [activeSession, setActiveSession] = useState<any>(null)
-  const [presentStudents, setPresentStudents] = useState<any[]>([])
+  const [activeSession, setActiveSession] = useState<CourseSession | null>(null)
+  const [attendance, setAttendance] = useState<Attendance[]>([])
+  const [loading, setLoading] = useState(false)
+  const [polling, setPolling] = useState(false)
+  const { toast } = useToast()
+  const activeSessionRef = useRef<number | null>(null)
 
-  const startSession = () => {
-    const session = {
-      code: Math.floor(100000 + Math.random() * 900000).toString(),
-      startTime: new Date().toLocaleTimeString("hr-BA", { hour: "2-digit", minute: "2-digit" }),
+  useEffect(() => {
+    activeSessionRef.current = activeSession?.id || null
+  }, [activeSession])
+
+  // 1. Handle browser tab close or refresh (beforeunload)
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (activeSessionRef.current) {
+        // We use navigator.sendBeacon or a fetch with keepalive 
+        // because standard async calls are often killed when the tab closes
+        const url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:9000/api/v1'}/professor/sessions/${activeSessionRef.current}/close`
+        
+        // sendBeacon is the most reliable way to send a "last gasp" request
+        navigator.sendBeacon(url) 
+      }
     }
-    setActiveSession(session)
-    setPresentStudents([])
 
-    // Simulate students marking attendance
-    setTimeout(() => {
-      setPresentStudents([
-        { id: 1, name: "Emir Kapić", time: "10:15" },
-        { id: 2, name: "Nedim Džajić", time: "10:16" },
-        { id: 3, name: "Muaz Sikirić", time: "10:17" },
-      ])
-    }, 2000)
-  }
-
-  const stopSession = () => {
-    setActiveSession(null)
-  }
-
-  const copyCode = () => {
+    window.addEventListener("beforeunload", handleBeforeUnload)
+    
+    // 2. Handle component unmount (navigating to another page in the app)
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload)
+      if (activeSessionRef.current) {
+        // This handles internal app navigation (e.g., clicking 'Back to Dashboard')
+        professorAPI.closeSession(activeSessionRef.current).catch(console.error)
+      }
+    }
+  }, [])
+  
+  // Poll attendance every 3 seconds when session is active
+  useEffect(() => {
     if (activeSession) {
-      navigator.clipboard.writeText(activeSession.code)
+      setPolling(true)
+      const interval = setInterval(loadAttendance, 3000)
+      return () => {
+        clearInterval(interval)
+        setPolling(false)
+      }
+    }
+  }, [activeSession])
+
+  const loadAttendance = async () => {
+    if (!activeSession) return
+    
+    try {
+      const data = await professorAPI.getSessionAttendance(activeSession.id)
+      setAttendance(data)
+    } catch (error) {
+      console.error("Failed to load attendance:", error)
     }
   }
+
+  const startSession = async () => {
+    if (!selectedCourse) return
+
+    try {
+      setLoading(true)
+      const session = await professorAPI.openSession(parseInt(selectedCourse))
+      setActiveSession(session)
+      setAttendance([])
+      toast({
+        title: "Sesija pokrenuta",
+        description: "Studenti mogu prijaviti prisustvo",
+      })
+      onRefresh()
+    } catch (error) {
+      toast({
+        title: "Greška",
+        description: error instanceof Error ? error.message : "Nije moguće pokrenuti sesiju",
+        variant: "destructive",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const stopSession = async () => {
+    if (!activeSession) return
+
+    try {
+      setLoading(true)
+      await professorAPI.closeSession(activeSession.id)
+      toast({
+        title: "Sesija zatvorena",
+        description: `Prisustvo zabilježeno za ${attendance.filter(a => a.present).length} studenata`,
+      })
+      setActiveSession(null)
+      activeSessionRef.current = null
+      setAttendance([])
+      onRefresh()
+    } catch (error) {
+      toast({
+        title: "Greška",
+        description: error instanceof Error ? error.message : "Nije moguće zatvoriti sesiju",
+        variant: "destructive",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const copySessionId = () => {
+    if (activeSession) {
+      navigator.clipboard.writeText(activeSession.id.toString())
+      toast({
+        title: "Kopirano",
+        description: "ID sesije kopiran u clipboard",
+      })
+    }
+  }
+
+  const formatTime = (timestamp: string) => {
+    return new Date(timestamp).toLocaleTimeString("hr-BA", { 
+      hour: "2-digit", 
+      minute: "2-digit" 
+    })
+  }
+
+  const presentStudents = attendance.filter(a => a.present)
 
   return (
     <div className="space-y-6">
@@ -60,7 +154,7 @@ export function SessionManagement({ courses }: SessionManagementProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Select value={selectedCourse} onValueChange={setSelectedCourse}>
+            <Select value={selectedCourse} onValueChange={setSelectedCourse} disabled={!!activeSession}>
               <SelectTrigger>
                 <SelectValue placeholder="Odaberite kurs" />
               </SelectTrigger>
@@ -75,8 +169,16 @@ export function SessionManagement({ courses }: SessionManagementProps) {
           </div>
 
           {!activeSession ? (
-            <Button onClick={startSession} disabled={!selectedCourse} className="w-full">
-              <PlayCircle className="w-4 h-4 mr-2" />
+            <Button 
+              onClick={startSession} 
+              disabled={!selectedCourse || loading} 
+              className="w-full"
+            >
+              {loading ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <PlayCircle className="w-4 h-4 mr-2" />
+              )}
               Pokreni sesiju prisustva
             </Button>
           ) : (
@@ -85,14 +187,19 @@ export function SessionManagement({ courses }: SessionManagementProps) {
                 <CheckCircle2 className="h-4 w-4" />
                 <AlertDescription>
                   <div className="flex items-center justify-between">
-                    <span>Sesija aktivna od {activeSession.startTime}</span>
+                    <span>Sesija aktivna od {formatTime(activeSession.sessionStartTime)}</span>
                     <Button
                       size="sm"
                       variant="ghost"
                       onClick={stopSession}
+                      disabled={loading}
                       className="text-green-700 hover:text-green-800"
                     >
-                      <StopCircle className="w-4 h-4 mr-2" />
+                      {loading ? (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      ) : (
+                        <StopCircle className="w-4 h-4 mr-2" />
+                      )}
                       Zatvori sesiju
                     </Button>
                   </div>
@@ -102,10 +209,10 @@ export function SessionManagement({ courses }: SessionManagementProps) {
               <Card className="bg-muted/50">
                 <CardContent className="pt-6">
                   <div className="text-center">
-                    <p className="text-sm text-muted-foreground mb-2">Kod za studente:</p>
+                    <p className="text-sm text-muted-foreground mb-2">ID sesije za studente:</p>
                     <div className="flex items-center justify-center gap-2">
-                      <span className="text-3xl font-bold tracking-wider">{activeSession.code}</span>
-                      <Button size="sm" variant="outline" onClick={copyCode}>
+                      <span className="text-3xl font-bold tracking-wider">{activeSession.sessionCode}</span>
+                      <Button size="sm" variant="outline" onClick={copySessionId}>
                         <Copy className="w-4 h-4" />
                       </Button>
                     </div>
@@ -120,24 +227,37 @@ export function SessionManagement({ courses }: SessionManagementProps) {
       {activeSession && (
         <Card>
           <CardHeader>
-            <CardTitle>Prisutni studenti ({presentStudents.length})</CardTitle>
-            <CardDescription>Uživo ažurirano</CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Prisutni studenti ({presentStudents.length})</CardTitle>
+                <CardDescription>
+                  {polling ? "Uživo ažurirano" : "Učitavanje..."}
+                </CardDescription>
+              </div>
+              {polling && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
-              {presentStudents.map((student) => (
-                <div key={student.id} className="flex items-center justify-between p-3 border rounded-lg">
-                  <span className="font-medium">{student.name}</span>
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                      <Clock className="w-3 h-3" />
-                      {student.time}
+            {presentStudents.length === 0 ? (
+              <p className="text-center text-muted-foreground py-8">
+                Nema prisutnih studenata
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {presentStudents.map((record) => (
+                  <div key={record.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <span className="font-medium">
+                      {record.student.firstName} {record.student.lastName}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <Badge className="bg-green-500/10 text-green-700 border-green-500/20">
+                        Prisutan
+                      </Badge>
                     </div>
-                    <Badge className="bg-green-500/10 text-green-700 border-green-500/20">Prisutan</Badge>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

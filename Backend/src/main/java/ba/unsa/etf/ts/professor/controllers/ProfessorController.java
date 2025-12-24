@@ -10,6 +10,7 @@ import ba.unsa.etf.ts.course.models.CourseSession;
 import ba.unsa.etf.ts.course.services.AttendanceService;
 import ba.unsa.etf.ts.course.services.CourseService;
 import ba.unsa.etf.ts.course.services.CourseSessionService;
+import ba.unsa.etf.ts.course.services.EnrollmentService;
 import ba.unsa.etf.ts.professor.models.Professor;
 import ba.unsa.etf.ts.professor.repository.ProfessorRepository;
 import ba.unsa.etf.ts.user.models.User;
@@ -37,17 +38,20 @@ public class ProfessorController {
 	private final CourseSessionService courseSessionService;
 	private final AttendanceService attendanceService;
 	private final ProfessorRepository professorRepository;
+	private final EnrollmentService enrollmentService;
 
 	public ProfessorController(
 			CourseService courseService,
 			CourseSessionService courseSessionService,
 			AttendanceService attendanceService,
-			ProfessorRepository professorRepository
+			ProfessorRepository professorRepository,
+			EnrollmentService enrollmentService
 	) {
 		this.courseService = courseService;
 		this.courseSessionService = courseSessionService;
 		this.attendanceService = attendanceService;
 		this.professorRepository = professorRepository;
+		this.enrollmentService = enrollmentService;
 	}
 
 	@GetMapping("/courses")
@@ -183,6 +187,65 @@ public class ProfessorController {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 					.body(new ErrorResponse(e.getMessage()));
 		}
+	}
+
+	@GetMapping("/courses/{courseId}/students")
+	public ResponseEntity<?> getCourseStudents(@PathVariable Long courseId) {
+		try {
+			Professor professor = getAuthenticatedProfessor();
+			Course course = courseService.findById(courseId)
+					.orElseThrow(() -> new RuntimeException("Course not found"));
+
+			if (!course.getProfessor().equals(professor)) {
+				throw new RuntimeException("Access denied: Not your course");
+			}
+
+			return ResponseEntity.ok(enrollmentService.getEnrolledStudents(course));
+		} catch (RuntimeException e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(e.getMessage()));
+		}
+	}
+
+	@GetMapping("/courses/{courseId}/sessions")
+	public ResponseEntity<?> getCourseSessions(@PathVariable Long courseId) {
+		try {
+			Professor professor = getAuthenticatedProfessor();
+			Course course = courseService.findById(courseId)
+					.orElseThrow(() -> new RuntimeException("Course not found"));
+
+			if (!course.getProfessor().equals(professor)) {
+				throw new RuntimeException("Access denied");
+			}
+
+			List<CourseSession> sessions = courseSessionService.findByCourse(course);
+			return ResponseEntity.ok(sessions.stream().map(CourseSessionDto::fromCourseSession).toList());
+		} catch (RuntimeException e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(e.getMessage()));
+		}
+	}
+
+	@GetMapping("/courses/{courseId}/attendance-report")
+	public ResponseEntity<?> getCourseAttendanceReport(@PathVariable Long courseId) {
+		try {
+			Professor professor = getAuthenticatedProfessor();
+			Course course = courseService.findById(courseId)
+					.orElseThrow(() -> new RuntimeException("Course not found"));
+
+			if (!course.getProfessor().equals(professor)) {
+				throw new RuntimeException("Access denied");
+			}
+
+			return ResponseEntity.ok(attendanceService.generateCourseReport(course));
+		} catch (RuntimeException e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(e.getMessage()));
+		}
+	}
+
+	private Professor getAuthenticatedProfessor() {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		User currentUser = (User) authentication.getPrincipal();
+		return professorRepository.findByUser(currentUser)
+				.orElseThrow(() -> new RuntimeException("Professor not found"));
 	}
 
 	public record UpdateAttendanceRequest(

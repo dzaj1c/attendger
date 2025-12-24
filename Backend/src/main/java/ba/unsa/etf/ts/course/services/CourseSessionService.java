@@ -104,4 +104,8 @@ public class CourseSessionService {
 		int code = 100000 + random.nextInt(900000);
 		return String.valueOf(code);
 	}
+
+	public List<CourseSession> findByCourse(Course course) {
+		return courseSessionRepository.findByCourse(course);
+	}
 }
