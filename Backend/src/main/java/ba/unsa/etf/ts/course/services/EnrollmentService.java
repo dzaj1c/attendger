@@ -57,4 +57,11 @@ public class EnrollmentService {
     public void deleteByStudent(Student student) {
         enrollmentRepository.deleteByStudent(student);
     }
+
+    public List<Student> getEnrolledStudents(Course course) {
+        List<Enrollment> enrollments = enrollmentRepository.findByCourse(course);
+        return enrollments.stream()
+                .map(Enrollment::getStudent)
+                .toList();
+    }
 }
