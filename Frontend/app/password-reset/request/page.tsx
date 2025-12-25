@@ -66,8 +66,7 @@ export default function RequestResetPage() {
           </div>
 
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            {loading ? "..." : "Pošalji upute"}
+            {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : "Pošalji upute"}
           </Button>
         </form>
       </CardContent>

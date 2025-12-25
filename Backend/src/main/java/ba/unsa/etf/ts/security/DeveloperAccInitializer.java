@@ -12,6 +12,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class DeveloperAccInitializer implements CommandLineRunner {
+        @Value("${app.developer.email:developer@example.com}")
+        private String developerEmail;
     private static final Logger LOGGER = LoggerFactory.getLogger(DeveloperAccInitializer.class);
 
     private final UserRepository userRepository;
@@ -45,7 +47,7 @@ public class DeveloperAccInitializer implements CommandLineRunner {
                 encodedPassword,
                 "System",
                 "Developer",
-                "developer@example.com",
+                developerEmail,
                 Role.DEVELOPER
             );
 

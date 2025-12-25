@@ -81,8 +81,7 @@ export default function ChangePasswordPage() {
 					</p>
 
 					<Button type="submit" className="w-full" disabled={loading}>
-						{loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-						{loading ? "..." : "Promijeni lozinku"}
+						{loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : "Promijeni lozinku"}
 					</Button>
 				</form>
 			</CardContent>

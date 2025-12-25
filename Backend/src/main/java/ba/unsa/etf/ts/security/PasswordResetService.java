@@ -17,10 +17,12 @@ public class PasswordResetService {
     private static final Logger LOGGER = LoggerFactory.getLogger(PasswordResetService.class);
     private final PasswordResetTokenRepository tokenRepository;
     private final UserRepository userRepository;
+    private final EmailService emailService;
 
-    public PasswordResetService(PasswordResetTokenRepository tokenRepository, UserRepository userRepository) {
+    public PasswordResetService(PasswordResetTokenRepository tokenRepository, UserRepository userRepository, EmailService emailService) {
         this.tokenRepository = tokenRepository;
         this.userRepository = userRepository;
+        this.emailService = emailService;
     }
 
     @Transactional
@@ -32,8 +34,13 @@ public class PasswordResetService {
         PasswordResetToken prt = new PasswordResetToken(token, user, Instant.now().plus(1, ChronoUnit.HOURS));
         tokenRepository.save(prt);
 
-        // In real app: send email. For now log token so developer can use it.
-        LOGGER.info("Password reset token for {}: {}", email, token);
+        // Send the reset email (if mail is configured). Also log token for debugging/fallback.
+        try {
+            emailService.sendPasswordReset(email, token);
+        } catch (Exception ex) {
+            LOGGER.warn("Email sending failed, token logged for {}", email);
+            LOGGER.info("Password reset token for {}: {}", email, token);
+        }
         return token;
     }
 
