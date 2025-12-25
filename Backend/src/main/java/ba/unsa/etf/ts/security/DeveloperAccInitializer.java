@@ -49,6 +49,7 @@ public class DeveloperAccInitializer implements CommandLineRunner {
                 Role.DEVELOPER
             );
 
+            developerUser.setMustChangePassword(true);
             userRepository.save(developerUser);
             LOGGER.info("Created default developer user with username: developer");
         } else {

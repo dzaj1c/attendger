@@ -5,6 +5,9 @@ import ba.unsa.etf.ts.user.services.UserService;
 import ba.unsa.etf.ts.common.dto.ErrorResponse;
 import ba.unsa.etf.ts.common.dto.UserDto;
 import ba.unsa.etf.ts.security.UserSessionService;
+import ba.unsa.etf.ts.security.PasswordResetService;
+import ba.unsa.etf.ts.security.PasswordValidator;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -25,10 +28,14 @@ public class UserController {
 
     private final UserService userService;
     private final UserSessionService userSessionService;
+    private final PasswordResetService passwordResetService;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserController(UserService userService, UserSessionService userSessionService) {
+    public UserController(UserService userService, UserSessionService userSessionService, PasswordResetService passwordResetService, PasswordEncoder passwordEncoder) {
         this.userService = userService;
         this.userSessionService = userSessionService;
+        this.passwordResetService = passwordResetService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @PostMapping(value = "/login", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -38,13 +45,13 @@ public class UserController {
 
         if (userOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(new ErrorResponse("Invalid username or password"));
+                .body(new ErrorResponse("Neispravno korisničko ime ili lozinka"));
         }
 
         User user = userOpt.get();
         if (!userService.validatePassword(user, request.password())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(new ErrorResponse("Invalid username or password"));
+                .body(new ErrorResponse("Neispravno korisničko ime ili lozinka"));
         }
 
         userSessionService.deleteByUser(user);
@@ -52,6 +59,65 @@ public class UserController {
 
         UserDto userDto = UserDto.fromUser(user);
         return ResponseEntity.ok(userDto);
+    }
+
+    @PostMapping(value = "/change-password", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
+    public ResponseEntity<?> changePassword(@RequestBody ChangePasswordRequest request) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !(authentication.getPrincipal() instanceof User)) {
+            return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(new ErrorResponse("Neautorizirano"));
+        }
+
+        User currentUser = (User) authentication.getPrincipal();
+
+        if (!userService.validatePassword(currentUser, request.currentPassword())) {
+            return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse("Trenutna lozinka nije ispravna"));
+        }
+
+        if (!PasswordValidator.isValid(request.newPassword())) {
+            return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse("Lozinka ne ispunjava zahtjeve složenosti"));
+        }
+
+        String encoded = passwordEncoder.encode(request.newPassword());
+        userService.updatePassword(currentUser, encoded);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping(value = "/password-reset-request", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> passwordResetRequest(@RequestBody ResetRequest request) {
+        // create token and (for now) log it. Always return 204 to avoid enumeration
+        passwordResetService.createTokenForEmail(request.email());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping(value = "/password-reset", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
+    public ResponseEntity<?> passwordReset(@RequestBody ResetConfirmRequest request) {
+        if (!PasswordValidator.isValid(request.newPassword())) {
+            return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse("Lozinka ne ispunjava zahtjeve složenosti"));
+        }
+
+        String encoded = passwordEncoder.encode(request.newPassword());
+        boolean ok = passwordResetService.resetPassword(request.token(), encoded);
+        
+        if (!ok) {
+            return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse("Neispravan ili istekao token"));
+        }
+
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping(value = "/logout", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -72,4 +138,10 @@ public class UserController {
         String username,
         String password
     ) {}
+
+    public record ChangePasswordRequest(String currentPassword, String newPassword) {}
+
+    public record ResetRequest(String email) {}
+
+    public record ResetConfirmRequest(String token, String newPassword) {}
 }

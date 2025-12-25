@@ -1,4 +1,3 @@
-// components/login-form.tsx
 "use client"
 
 import type React from "react"
@@ -30,6 +29,11 @@ export function LoginForm() {
       await new Promise(resolve => setTimeout(resolve, 200));
       localStorage.setItem("firstName", user.firstName);
       localStorage.setItem("lastName", user.lastName);
+      // If backend requires initial password change, redirect to change-password
+      if (user.mustChangePassword) {
+        router.push('/change-password')
+        return;
+      }
       // Redirect based on role
       if (user.role === "ADMINISTRATOR" || user.role === "DEVELOPER") {
         router.push("/admin/dashboard")

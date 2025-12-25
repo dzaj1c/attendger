@@ -269,4 +269,10 @@ public class UserService {
 	public boolean validatePassword(User user, String rawPassword) {
 		return passwordEncoder.matches(rawPassword, user.getPassword());
 	}
+
+	public void updatePassword(User user, String encodedPassword) {
+		user.setPassword(encodedPassword);
+		user.setMustChangePassword(false);
+		userRepository.save(user);
+	}
 }
