@@ -21,7 +21,7 @@ public record UserDto(
             user.getLastName(),
             user.getEmail(),
             user.getRole(),
-            user.isMustChangePassword(),
+            user.getMustChangePassword(),
             null
         );
     }
@@ -33,7 +33,7 @@ public record UserDto(
             user.getLastName(),
             user.getEmail(),
             user.getRole(),
-            user.isMustChangePassword(),
+            user.getMustChangePassword(),
             index
         );
     }
