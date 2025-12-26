@@ -129,7 +129,7 @@ export function SessionManagement({ courses, onRefresh }: SessionManagementProps
 
   const copySessionId = () => {
     if (activeSession) {
-      navigator.clipboard.writeText(activeSession.id.toString())
+      navigator.clipboard.writeText(activeSession.sessionCode.toString())
       toast({
         title: "Kopirano",
         description: "ID sesije kopiran u clipboard",
