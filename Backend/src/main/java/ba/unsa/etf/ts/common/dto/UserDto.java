@@ -9,7 +9,9 @@ public record UserDto(
     String firstName,
     String lastName,
     String email,
-    Role role
+    Role role,
+    boolean mustChangePassword,
+    String index
 ) {
     public static UserDto fromUser(User user) {
         return new UserDto(
@@ -18,7 +20,21 @@ public record UserDto(
             user.getFirstName(),
             user.getLastName(),
             user.getEmail(),
-            user.getRole()
+            user.getRole(),
+            user.getMustChangePassword(),
+            null
+        );
+    }
+    public static UserDto fromUserWithIndex(User user, String index) {
+        return new UserDto(
+            user.getId(),
+            user.getUsername(),
+            user.getFirstName(),
+            user.getLastName(),
+            user.getEmail(),
+            user.getRole(),
+            user.getMustChangePassword(),
+            index
         );
     }
 }

@@ -34,7 +34,8 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/v1/user/**").permitAll()
+                .requestMatchers("/api/v1/user/login", "/api/v1/user/password-reset-request", "/api/v1/user/password-reset").permitAll()
+                .requestMatchers("/api/v1/user/**").authenticated()
                 .requestMatchers("/api/v1/admin/**").hasAnyRole("ADMINISTRATOR", "DEVELOPER")
                 .requestMatchers("/api/v1/professor/**").hasAnyRole("PROFESSOR", "DEVELOPER")
                 .requestMatchers("/api/v1/student/**").hasAnyRole("STUDENT", "DEVELOPER")

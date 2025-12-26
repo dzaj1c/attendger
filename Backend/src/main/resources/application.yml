@@ -4,6 +4,7 @@ server:
 
 app:
   developer:
+    email: ${DEV_EMAIL}
     default-password: ${DEV_PASSWORD}
 
 spring:
@@ -16,4 +17,17 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-
+  
+  # Gmail SMTP Server Settings
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${SPRING_MAIL_USERNAME} # Your Gmail address
+    password: ${SPRING_MAIL_PASSWORD} # Your Gmail app password
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
