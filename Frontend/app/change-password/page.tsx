@@ -31,7 +31,13 @@ export default function ChangePasswordPage() {
 			toast({ title: 'Uspjeh', description: 'Lozinka uspješno promijenjena' })
 			setTimeout(() => router.push('/'), 800)
 		} catch (err) {
-			setError(err instanceof Error ? err.message : 'Greška')
+			const errorMsg = err instanceof Error ? err.message : 'Greška'
+			setError(errorMsg)
+			toast({
+				title: "Greška",
+				description: errorMsg,
+				variant: "destructive",
+			})
 		} finally {
 			setLoading(false)
 		}

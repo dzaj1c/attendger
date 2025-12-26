@@ -1,37 +1,62 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { authAPI } from "@/lib/api"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { AlertCircle, Loader2 } from "lucide-react"
+import { Loader2 } from "lucide-react"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { toast } from "@/components/ui/use-toast"
+import { useToast } from "@/hooks/use-toast"
 
 export default function ConfirmResetPage() {
   const params = useSearchParams()
-  const token = params.get('token') || ''
+  const token = params.get('token')
   const router = useRouter()
   const [newPassword, setNewPassword] = useState("")
-  const [success, setSuccess] = useState("")
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
+  const { toast } = useToast()
+
+  useEffect(() => {
+    if (!token) {
+      router.push('/')
+    }
+  }, [token, router])
+
+  if (!token) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    )
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!token) {
+      setError("Token nedostaje");
+      return;
+    }
     setError('');
-    setSuccess('');
     setLoading(true);
 
     try {
       await authAPI.resetPassword({ token, newPassword })
-      toast({ title: 'Uspjeh', description: 'Lozinka uspješno postavljena' })
+      toast({
+        title: 'Uspjeh',
+        description: 'Lozinka uspješno postavljena'
+      })
       setTimeout(() => router.push('/'), 800)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Greška')
+      const errorMsg = err instanceof Error ? err.message : 'Greška'
+      setError(errorMsg)
+      toast({
+        title: "Greška",
+        description: errorMsg,
+        variant: "destructive",
+      })
     } finally {
       setLoading(false)
     }
@@ -45,13 +70,6 @@ export default function ConfirmResetPage() {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <Alert variant="destructive">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-
           <div className="space-y-2">
             <Label htmlFor="newPassword">Nova lozinka</Label>
             <Input

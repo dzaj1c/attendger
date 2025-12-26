@@ -9,28 +9,24 @@ import { BookOpen, Calendar, CheckCircle2, LogOut, User, Loader2, Info } from "l
 import { useRouter } from "next/navigation"
 import { AttendanceCodeForm } from "@/components/student/attendance-code-form"
 import { AttendanceHistory } from "@/components/student/attendance-history"
-import { studentAPI, authAPI} from "@/lib/api"
+import { studentAPI } from "@/lib/api"
 import { EnrolledCourses } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
+import { useAuth } from "@/hooks/use-auth"
 
 export function StudentDashboard() {
   const router = useRouter()
   const { toast } = useToast()
+  const { user, logout, loading: authLoading } = useAuth()
   const [courses, setCourses] = useState<EnrolledCourses[]>([])
   const [loading, setLoading] = useState(true)
   const hasLoadedRef = useRef(false)
-  const [firstName, setFirstName] = useState<string>("Student")
-  const [lastName, setLastName] = useState<string>("")
 
   useEffect(() => {
     if (!hasLoadedRef.current) {
       hasLoadedRef.current = true
       fetchEnrolledCourses()
     }
-    const firstName = localStorage.getItem("firstName")
-    const lastName = localStorage.getItem("lastName")
-    setFirstName(firstName ? firstName : "Student")
-    setLastName(lastName ? lastName : "")
   }, [])
 
   const fetchEnrolledCourses = async () => {
@@ -52,14 +48,21 @@ export function StudentDashboard() {
 
   const handleLogout = async () => {
     try {
-      await authAPI.logout()
-      router.push("/")
+      await logout()
+      toast({
+        title: "Odjavljeni ste",
+        description: "Uspješno ste se odjavili sa sistema",
+      })
     } catch (error) {
-      router.push("/") // Redirect anyway on error
+      toast({
+        title: "Greška",
+        description: "Nije moguće odjaviti se",
+        variant: "destructive",
+      })
     }
   }
 
-  if (loading) {
+  if (loading || authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -76,7 +79,7 @@ export function StudentDashboard() {
               <User className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h2 className="font-semibold">{firstName} {lastName}</h2>
+              <h2 className="font-semibold">{user?.firstName} {user?.lastName}</h2>
               <p className="text-sm text-muted-foreground">Dashboard</p>
             </div>
           </div>
@@ -149,7 +152,7 @@ export function StudentDashboard() {
           </TabsContent>
 
           <TabsContent value="history">
-            <AttendanceHistory courses={courses}/>
+            <AttendanceHistory courses={courses} />
           </TabsContent>
         </Tabs>
       </main>

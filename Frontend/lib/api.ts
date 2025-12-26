@@ -41,6 +41,9 @@ export const authAPI = {
       body: JSON.stringify(data),
     }),
 
+  getMe: (): Promise<User> =>
+    fetchAPI('/user/me'),
+
   logout: () =>
     fetchAPI('/user/logout', {
       method: 'POST',

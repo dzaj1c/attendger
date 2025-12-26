@@ -9,20 +9,20 @@ import { Users, BookOpen, LogOut, User, Settings, Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { UserManagement } from "@/components/admin/user-management"
 import { CourseManagement } from "@/components/admin/course-management"
-import { authAPI, userAPI, courseAPI} from "@/lib/api"
-import {type User as UserType, type Course } from "@/lib/types"
+import { userAPI, courseAPI } from "@/lib/api"
+import { type User as UserType, type Course } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
+import { useAuth } from "@/hooks/use-auth"
 
 
 export function AdminDashboard() {
   const router = useRouter()
   const { toast } = useToast()
+  const { user, logout } = useAuth()
   const [loading, setLoading] = useState(false)
   const [users, setUsers] = useState<UserType[]>([])
   const [courses, setCourses] = useState<Course[]>([])
   const [professors, setProfessors] = useState<UserType[]>([])
-  const [firstName, setFirstName] = useState<string>("Administrator")
-  const [lastName, setLastName] = useState<string>("Sistema")
   const hasLoadedRef = useRef(false)
 
   useEffect(() => {
@@ -30,24 +30,20 @@ export function AdminDashboard() {
       hasLoadedRef.current = true
       loadData()
     }
-    const firstName = localStorage.getItem("firstName")
-    const lastName = localStorage.getItem("lastName")
-    setFirstName(firstName ? firstName : "Administrator")
-    setLastName(lastName ? lastName : "Sistema")
   }, [])
 
   const loadData = async () => {
     try {
       setLoading(true)
-      
+
       // Load users first
       const usersData = await userAPI.getAll()
       setUsers(usersData)
-      
+
       // Filter professors from users
       const profsData = usersData.filter(u => u.role === "PROFESSOR")
       setProfessors(profsData)
-      
+
       // Then load courses
       const coursesData = await courseAPI.getAll()
       setCourses(coursesData)
@@ -64,12 +60,11 @@ export function AdminDashboard() {
 
   const handleLogout = async () => {
     try {
-      await authAPI.logout()
+      await logout()
       toast({
         title: "Odjavljeni ste",
         description: "Uspješno ste se odjavili sa sistema",
       })
-      router.push("/")
     } catch (error) {
       toast({
         title: "Greška",
@@ -102,7 +97,7 @@ export function AdminDashboard() {
               <Settings className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h2 className="font-semibold">{firstName} {lastName}</h2>
+              <h2 className="font-semibold">{user?.firstName} {user?.lastName}</h2>
               <p className="text-sm text-muted-foreground">Sistemski panel</p>
             </div>
           </div>
@@ -152,11 +147,11 @@ export function AdminDashboard() {
           </TabsContent>
 
           <TabsContent value="courses">
-            <CourseManagement 
-              courses={courses} 
+            <CourseManagement
+              courses={courses}
               professors={professors}
-              loading={loading} 
-              onRefresh={loadData} 
+              loading={loading}
+              onRefresh={loadData}
             />
           </TabsContent>
         </Tabs>

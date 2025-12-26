@@ -114,7 +114,7 @@ public class UserController {
         if (!ok) {
             return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(new ErrorResponse("Neispravan ili istekao token"));
+                .body(new ErrorResponse("Token nije ispravan ili je istekao"));
         }
 
         return ResponseEntity.noContent().build();
@@ -132,6 +132,20 @@ public class UserController {
         SecurityContextHolder.getContext().setAuthentication(null);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @org.springframework.web.bind.annotation.GetMapping("/me")
+    public ResponseEntity<?> getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !(authentication.getPrincipal() instanceof User)) {
+            return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(new ErrorResponse("Niste prijavljeni"));
+        }
+
+        User currentUser = (User) authentication.getPrincipal();
+        return ResponseEntity.ok(UserDto.fromUser(currentUser));
     }
 
     public record LoginRequest(

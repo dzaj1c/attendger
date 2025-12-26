@@ -10,16 +10,17 @@ import { BookOpen, LogOut, User, Users, BarChart3, Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { SessionManagement } from "@/components/professor/session-management"
 import { AttendanceReports } from "@/components/professor/attendance-reports"
-import { authAPI, professorAPI} from "@/lib/api"
-import {type Course } from "@/lib/types"
+import { professorAPI } from "@/lib/api"
+import { type Course } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
+import { useAuth } from "@/hooks/use-auth"
 
 export function ProfessorDashboard() {
   const router = useRouter()
   const { toast } = useToast()
+  const { user, logout } = useAuth()
   const [loading, setLoading] = useState(false)
   const [courses, setCourses] = useState<Course[]>([])
-  const [professorName, setProfessorName] = useState("Profesor")
   const hasLoadedRef = useRef(false)
 
   useEffect(() => {
@@ -34,11 +35,6 @@ export function ProfessorDashboard() {
       setLoading(true)
       const data = await professorAPI.getCourses()
       setCourses(data)
-      
-      // Get professor name from first course
-      if (data.length > 0 && data[0].professor) {
-        setProfessorName(`${data[0].professor.firstName} ${data[0].professor.lastName}`)
-      }
     } catch (error) {
       toast({
         title: "Greška",
@@ -52,12 +48,11 @@ export function ProfessorDashboard() {
 
   const handleLogout = async () => {
     try {
-      await authAPI.logout()
+      await logout()
       toast({
         title: "Odjavljeni ste",
         description: "Uspješno ste se odjavili sa sistema",
       })
-      router.push("/")
     } catch (error) {
       toast({
         title: "Greška",
@@ -76,7 +71,7 @@ export function ProfessorDashboard() {
               <User className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h2 className="font-semibold">{professorName}</h2>
+              <h2 className="font-semibold">{user?.firstName} {user?.lastName}</h2>
               <p className="text-sm text-muted-foreground">Profesor</p>
             </div>
           </div>
@@ -126,8 +121,8 @@ export function ProfessorDashboard() {
                       <CardDescription>Kurs ID: {course.id}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         className="w-full bg-transparent"
                         onClick={() => router.push(`/professor/courses/${course.id}`)}
                       >
