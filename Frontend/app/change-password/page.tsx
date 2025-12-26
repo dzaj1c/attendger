@@ -51,15 +51,8 @@ export default function ChangePasswordPage() {
 			</CardHeader>
 			<CardContent>
 				<form onSubmit={handleSubmit} className="space-y-4">
-					{error && (
-						<Alert variant="destructive">
-							<AlertCircle className="h-4 w-4" />
-							<AlertDescription>{error}</AlertDescription>
-						</Alert>
-					)}
-
 					<div className="space-y-2">
-						<Label htmlFor="currentPassword">Trenutna lozinka</Label>
+						<Label>Trenutna lozinka</Label>
 						<Input
 							id="currentPassword"
 							type="password"
