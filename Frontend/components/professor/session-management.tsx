@@ -8,8 +8,8 @@ import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { CheckCircle2, Copy, PlayCircle, StopCircle, Clock, Loader2 } from "lucide-react"
-import { professorAPI} from "@/lib/api"
-import {type Course, type CourseSession, type Attendance } from "@/lib/types"
+import { professorAPI } from "@/lib/api"
+import { type Course, type CourseSession, type Attendance } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 
 interface SessionManagementProps {
@@ -30,31 +30,23 @@ export function SessionManagement({ courses, onRefresh }: SessionManagementProps
     activeSessionRef.current = activeSession?.id || null
   }, [activeSession])
 
-  // 1. Handle browser tab close or refresh (beforeunload)
   useEffect(() => {
-    const handleBeforeUnload = () => {
-      if (activeSessionRef.current) {
-        // We use navigator.sendBeacon or a fetch with keepalive 
-        // because standard async calls are often killed when the tab closes
-        const url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:9000/api/v1'}/professor/sessions/${activeSessionRef.current}/close`
-        
-        // sendBeacon is the most reliable way to send a "last gasp" request
-        navigator.sendBeacon(url) 
+    const loadActiveSession = async () => {
+      try {
+        const sessions = await professorAPI.getActiveSessions()
+        if (sessions.length > 0) {
+          // Assuming the professor only manages one active session at a time in this UI
+          const session = sessions[0]
+          setActiveSession(session)
+          setSelectedCourse(session.course.id.toString())
+        }
+      } catch (error) {
+        console.error("Failed to load active sessions:", error)
       }
     }
-
-    window.addEventListener("beforeunload", handleBeforeUnload)
-    
-    // 2. Handle component unmount (navigating to another page in the app)
-    return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload)
-      if (activeSessionRef.current) {
-        // This handles internal app navigation (e.g., clicking 'Back to Dashboard')
-        professorAPI.closeSession(activeSessionRef.current).catch(console.error)
-      }
-    }
+    loadActiveSession()
   }, [])
-  
+
   // Poll attendance every 3 seconds when session is active
   useEffect(() => {
     if (activeSession) {
@@ -69,7 +61,7 @@ export function SessionManagement({ courses, onRefresh }: SessionManagementProps
 
   const loadAttendance = async () => {
     if (!activeSession) return
-    
+
     try {
       const data = await professorAPI.getSessionAttendance(activeSession.id)
       setAttendance(data)
@@ -129,7 +121,7 @@ export function SessionManagement({ courses, onRefresh }: SessionManagementProps
 
   const copySessionId = () => {
     if (activeSession) {
-      navigator.clipboard.writeText(activeSession.id.toString())
+      navigator.clipboard.writeText(activeSession.sessionCode)
       toast({
         title: "Kopirano",
         description: "ID sesije kopiran u clipboard",
@@ -138,9 +130,9 @@ export function SessionManagement({ courses, onRefresh }: SessionManagementProps
   }
 
   const formatTime = (timestamp: string) => {
-    return new Date(timestamp).toLocaleTimeString("hr-BA", { 
-      hour: "2-digit", 
-      minute: "2-digit" 
+    return new Date(timestamp).toLocaleTimeString("hr-BA", {
+      hour: "2-digit",
+      minute: "2-digit"
     })
   }
 
@@ -170,41 +162,41 @@ export function SessionManagement({ courses, onRefresh }: SessionManagementProps
           </div>
 
           {!activeSession ? (
-            <Button 
-              onClick={startSession} 
-              disabled={!selectedCourse || loading} 
+            <Button
+              onClick={startSession}
+              disabled={!selectedCourse || loading}
               className="w-full"
             >
               {loading ? (
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                <PlayCircle className="w-4 h-4 mr-2" />
+                <PlayCircle className="w-4 h-4" />
               )}
               Pokreni sesiju prisustva
             </Button>
           ) : (
             <div className="space-y-4">
-              <Alert className="bg-green-500/10 text-green-700 border-green-500/20">
-                <CheckCircle2 className="h-4 w-4" />
-                <AlertDescription>
-                  <div className="flex items-center justify-between">
-                    <span>Sesija aktivna od {formatTime(activeSession.sessionStartTime)}</span>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={stopSession}
-                      disabled={loading}
-                      className="text-green-700 hover:text-green-800"
-                    >
-                      {loading ? (
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      ) : (
-                        <StopCircle className="w-4 h-4 mr-2" />
-                      )}
-                      Zatvori sesiju
-                    </Button>
-                  </div>
-                </AlertDescription>
+              <Alert className="bg-green-500/10 text-green-700 border-green-500/20 flex items-center justify-between">
+
+                <div className="flex items-center justify-between">
+                  <CheckCircle2 className="h-4 w-4 mr-2" />
+                  <span>Sesija aktivna od {formatTime(activeSession.sessionStartTime)}</span>
+                </div>
+
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={stopSession}
+                  disabled={loading}
+                  className="text-green-700 hover:text-green-800"
+                >
+                  {loading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <StopCircle className="w-4 h-4" />
+                  )}
+                  Zatvori sesiju
+                </Button>
               </Alert>
 
               <Card className="bg-muted/50">

@@ -10,7 +10,9 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 
-export default function ConfirmResetPage() {
+import { Suspense } from "react"
+
+function ConfirmResetContent() {
   const params = useSearchParams()
   const token = params.get('token')
   const router = useRouter()
@@ -92,5 +94,17 @@ export default function ConfirmResetPage() {
         </form>
       </CardContent>
     </Card>
+  )
+}
+
+export default function ConfirmResetPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-center p-8">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    }>
+      <ConfirmResetContent />
+    </Suspense>
   )
 }

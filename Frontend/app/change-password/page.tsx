@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation"
 import { authAPI } from "@/lib/api"
 import { useToast } from "@/hooks/use-toast"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { AlertCircle, Loader2 } from "lucide-react"
+import { Loader2, ArrowLeft } from "lucide-react"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -79,9 +78,20 @@ export default function ChangePasswordPage() {
 						Lozinka mora sadržavati najmanje 8 znakova, jedno veliko i jedno malo slovo, cifru i specijalni znak.
 					</p>
 
-					<Button type="submit" className="w-full" disabled={loading}>
-						{loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : "Promijeni lozinku"}
-					</Button>
+					<div className="flex gap-4">
+						<Button
+							type="button"
+							variant="outline"
+							className="flex-1"
+							onClick={() => router.back()}
+							disabled={loading}
+						>
+							Nazad
+						</Button>
+						<Button type="submit" className="flex-1" disabled={loading}>
+							{loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : "Promijeni lozinku"}
+						</Button>
+					</div>
 				</form>
 			</CardContent>
 		</Card>

@@ -143,6 +143,9 @@ export const professorAPI = {
   getCourses: (): Promise<Course[]> =>
     fetchAPI('/professor/courses'),
 
+  getActiveSessions: (): Promise<CourseSession[]> =>
+    fetchAPI('/professor/sessions/active'),
+
   openSession: (courseId: number): Promise<CourseSession> =>
     fetchAPI(`/professor/courses/${courseId}/sessions`, {
       method: 'POST',

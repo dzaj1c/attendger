@@ -2,11 +2,9 @@
 
 import { useState, useEffect, useRef } from "react"
 import { Card, CardDescription, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { BookOpen, Calendar, CheckCircle2, LogOut, User, Loader2, Info } from "lucide-react"
-import { useRouter } from "next/navigation"
+import { BookOpen, Calendar, CheckCircle2, Loader2, Info, GraduationCap } from "lucide-react"
 import { AttendanceCodeForm } from "@/components/student/attendance-code-form"
 import { AttendanceHistory } from "@/components/student/attendance-history"
 import { studentAPI } from "@/lib/api"
@@ -14,8 +12,9 @@ import { EnrolledCourses } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/hooks/use-auth"
 
+import { UserMenu } from "@/components/user-menu"
+
 export function StudentDashboard() {
-  const router = useRouter()
   const { toast } = useToast()
   const { user, logout, loading: authLoading } = useAuth()
   const [courses, setCourses] = useState<EnrolledCourses[]>([])
@@ -74,19 +73,13 @@ export function StudentDashboard() {
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-              <User className="w-5 h-5 text-primary" />
+          <div className="font-semibold text-xl flex items-center gap-2">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 mr-1">
+              <GraduationCap className="w-8 h-8 text-primary" />
             </div>
-            <div>
-              <h2 className="font-semibold">{user?.firstName} {user?.lastName}</h2>
-              <p className="text-sm text-muted-foreground">Dashboard</p>
-            </div>
+            AttendGer
           </div>
-          <Button variant="ghost" size="sm" onClick={handleLogout}>
-            <LogOut className="w-4 h-4 mr-2" />
-            Odjava
-          </Button>
+          <UserMenu user={user} onLogout={handleLogout} />
         </div>
       </header>
 

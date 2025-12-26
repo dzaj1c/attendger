@@ -8,8 +8,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react"
-import { studentAPI} from "@/lib/api"
-import {type EnrolledCourses, type Course} from "@/lib/types"
+import { studentAPI } from "@/lib/api"
+import { type EnrolledCourses, type Course } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 
 interface AttendanceCodeFormProps {
@@ -35,34 +35,34 @@ export function AttendanceCodeForm({ courses }: AttendanceCodeFormProps) {
 
     try {
       setLoading(true)
-      
+
       await studentAPI.registerAttendance({
         sessionCode: code.trim()
       })
-      
+
       setSuccess(true)
       setCode("")
-      
+
       toast({
         title: "Uspjeh",
         description: "Prisustvo uspješno evidentirano!",
       })
-      
+
       // Hide success message after 3 seconds
       setTimeout(() => {
         setSuccess(false)
       }, 3000)
-      
+
     } catch (err) {
       console.error("Error registering attendance:", err)
-      if(err instanceof Error && err.message === "Invalid session code"){
+      if (err instanceof Error && err.message === "Invalid session code") {
         setError("Neispravan kod ili sesija nije aktivna")
         err.message = "Neispravan kod ili sesija nije aktivna"
       }
       else {
         setError(err instanceof Error ? err.message : "Neispravan kod ili sesija nije aktivna")
       }
-      
+
       toast({
         title: "Greška",
         description: err instanceof Error ? err.message : "Neispravan kod ili sesija nije aktivna",
@@ -114,7 +114,7 @@ export function AttendanceCodeForm({ courses }: AttendanceCodeFormProps) {
           <Button type="submit" disabled={loading || !code}>
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin" />
                 Upis u toku...
               </>
             ) : (

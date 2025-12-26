@@ -9,8 +9,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ArrowLeft, Users, Calendar, BarChart3, Loader2, CheckCircle2, XCircle } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { Progress } from "@/components/ui/progress"
-import { professorAPI} from "@/lib/api"
-import {type Course, type CourseSession, type StudentAttendanceReport } from "@/lib/types"
+import { professorAPI } from "@/lib/api"
+import { type Course, type CourseSession, type StudentAttendanceReport } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 import { format } from "date-fns"
 
@@ -59,8 +59,8 @@ export function ProfessorCourseView({ courseId }: ProfessorCourseViewProps) {
   }
 
   // Calculate average attendance for the stat card
-  const averageAttendance = reports.length > 0 
-    ? reports.reduce((acc, curr) => acc + curr.attendancePercentage, 0) / reports.length 
+  const averageAttendance = reports.length > 0
+    ? reports.reduce((acc, curr) => acc + curr.attendancePercentage, 0) / reports.length
     : 0
 
   if (loading) {
@@ -78,7 +78,7 @@ export function ProfessorCourseView({ courseId }: ProfessorCourseViewProps) {
       <header className="border-b bg-card">
         <div className="container mx-auto px-4 py-4">
           <Button variant="ghost" onClick={() => router.push("/professor/dashboard")} className="mb-4">
-            <ArrowLeft className="w-4 h-4 mr-2" />
+            <ArrowLeft className="w-4 h-4" />
             Nazad na dashboard
           </Button>
           <div className="flex items-start justify-between">
@@ -195,8 +195,8 @@ export function ProfessorCourseView({ courseId }: ProfessorCourseViewProps) {
                         <TableCell className="font-mono font-bold">{session.sessionCode}</TableCell>
                         <TableCell>{format(new Date(session.sessionStartTime), "dd.MM.yyyy HH:mm")}</TableCell>
                         <TableCell>
-                          {session.sessionEndTime 
-                            ? format(new Date(session.sessionEndTime), "HH:mm") 
+                          {session.sessionEndTime
+                            ? format(new Date(session.sessionEndTime), "HH:mm")
                             : "-"}
                         </TableCell>
                         <TableCell>

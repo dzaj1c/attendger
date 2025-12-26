@@ -12,10 +12,9 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Plus, Edit, Trash2, Users, Loader2 } from "lucide-react"
-import { courseAPI, userAPI, enrollmentAPI} from "@/lib/api"
-import {type Course, type User } from "@/lib/types"
+import { courseAPI, enrollmentAPI } from "@/lib/api"
+import { type Course, type User } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
-
 
 interface CourseManagementProps {
   courses: Course[];
@@ -71,7 +70,7 @@ export function CourseManagement({ courses, professors, loading, onRefresh }: Co
       resetForm()
       await onRefresh() // Tell parent to reload everything
     } catch (error) {
-      toast({ title: "Greška", variant: "destructive", description: "Greška pri kreiranju" })
+      toast({ title: "Greška", variant: "destructive", description: "Greška pri kreiranju kursa" })
     }
   }
 
@@ -89,7 +88,7 @@ export function CourseManagement({ courses, professors, loading, onRefresh }: Co
       resetForm()
       await onRefresh()
     } catch (error) {
-       toast({ title: "Greška", variant: "destructive" })
+      toast({ title: "Greška", variant: "destructive" })
     }
   }
 
@@ -134,7 +133,7 @@ export function CourseManagement({ courses, professors, loading, onRefresh }: Co
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
                 <Button>
-                  <Plus className="w-4 h-4 mr-2" />
+                  <Plus className="w-4 h-4" />
                   Novi kurs
                 </Button>
               </DialogTrigger>
@@ -182,7 +181,7 @@ export function CourseManagement({ courses, professors, loading, onRefresh }: Co
                       Otkaži
                     </Button>
                     <Button type="submit" disabled={loading}>
-                      {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                      {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                       Kreiraj kurs
                     </Button>
                   </div>
@@ -287,7 +286,7 @@ export function CourseManagement({ courses, professors, loading, onRefresh }: Co
                   Otkaži
                 </Button>
                 <Button type="submit" disabled={loading}>
-                  {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                  {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                   Sačuvaj promjene
                 </Button>
               </div>
