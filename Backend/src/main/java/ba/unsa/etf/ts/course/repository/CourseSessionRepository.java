@@ -18,4 +18,6 @@ public interface CourseSessionRepository extends JpaRepository<CourseSession, Lo
     void deleteAllByCourse(Course course);
 
     List<CourseSession> findByCourse(Course course);
+
+    List<CourseSession> findByCourseAndSessionEndTimeIsNull(Course course);
 }

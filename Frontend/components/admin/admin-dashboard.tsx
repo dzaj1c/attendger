@@ -3,9 +3,8 @@
 
 import { useState, useEffect, useRef } from "react"
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Users, BookOpen, LogOut, User, Settings, Loader2 } from "lucide-react"
+import { Users, BookOpen, User, Loader2, GraduationCap } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { UserManagement } from "@/components/admin/user-management"
 import { CourseManagement } from "@/components/admin/course-management"
@@ -14,6 +13,8 @@ import { type User as UserType, type Course } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/hooks/use-auth"
 
+
+import { UserMenu } from "@/components/user-menu"
 
 export function AdminDashboard() {
   const router = useRouter()
@@ -92,19 +93,13 @@ export function AdminDashboard() {
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-              <Settings className="w-5 h-5 text-primary" />
+          <div className="font-semibold text-xl flex items-center gap-2">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 mr-1">
+              <GraduationCap className="w-8 h-8 text-primary" />
             </div>
-            <div>
-              <h2 className="font-semibold">{user?.firstName} {user?.lastName}</h2>
-              <p className="text-sm text-muted-foreground">Sistemski panel</p>
-            </div>
+            AttendGer
           </div>
-          <Button variant="ghost" size="sm" onClick={handleLogout}>
-            <LogOut className="w-4 h-4 mr-2" />
-            Odjava
-          </Button>
+          <UserMenu user={user} onLogout={handleLogout} />
         </div>
       </header>
 

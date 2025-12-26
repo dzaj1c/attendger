@@ -7,6 +7,7 @@ import ba.unsa.etf.ts.common.dto.UserDto;
 import ba.unsa.etf.ts.security.UserSessionService;
 import ba.unsa.etf.ts.security.PasswordResetService;
 import ba.unsa.etf.ts.security.PasswordValidator;
+import ba.unsa.etf.ts.course.services.CourseSessionService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
@@ -30,12 +31,14 @@ public class UserController {
     private final UserSessionService userSessionService;
     private final PasswordResetService passwordResetService;
     private final PasswordEncoder passwordEncoder;
+    private final CourseSessionService courseSessionService;
 
-    public UserController(UserService userService, UserSessionService userSessionService, PasswordResetService passwordResetService, PasswordEncoder passwordEncoder) {
+    public UserController(UserService userService, UserSessionService userSessionService, PasswordResetService passwordResetService, PasswordEncoder passwordEncoder, CourseSessionService courseSessionService) {
         this.userService = userService;
         this.userSessionService = userSessionService;
         this.passwordResetService = passwordResetService;
         this.passwordEncoder = passwordEncoder;
+        this.courseSessionService = courseSessionService;
     }
 
     @PostMapping(value = "/login", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -125,6 +128,15 @@ public class UserController {
     public ResponseEntity<?> logout(HttpSession session) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User currentUser = (User) authentication.getPrincipal();
+
+        // Close any active sessions if it's a professor
+        try {
+            courseSessionService.closeActiveSessionsForProfessor(currentUser);
+        } catch (Exception e) {
+            // Log error but don't fail logout? Or maybe fail it?
+            // Safer to just log and continue, we don't want to block logout.
+            e.printStackTrace();
+        }
 
         userSessionService.deleteByUser(currentUser);
 

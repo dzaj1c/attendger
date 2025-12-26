@@ -168,13 +168,13 @@ export function UserManagement({ users, loading, onRefresh }: UserManagementProp
   }
 
   // Filter out developers first, then apply search criteria
-const filteredUsers = users
-  .filter((user) => user.role !== "DEVELOPER") // Exclude developers
-  .filter((user) =>
-    `${user.firstName} ${user.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.username.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  const filteredUsers = users
+    .filter((user) => user.role !== "DEVELOPER") // Exclude developers
+    .filter((user) =>
+      `${user.firstName} ${user.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.username.toLowerCase().includes(searchTerm.toLowerCase())
+    )
 
   return (
     <div className="space-y-6">
@@ -188,7 +188,7 @@ const filteredUsers = users
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
                 <Button>
-                  <Plus className="w-4 h-4 mr-2" />
+                  <Plus className="w-4 h-4" />
                   Novi korisnik
                 </Button>
               </DialogTrigger>
@@ -276,7 +276,7 @@ const filteredUsers = users
                       Otkaži
                     </Button>
                     <Button type="submit" disabled={submitting}>
-                      {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                      {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                       Kreiraj korisnika
                     </Button>
                   </div>
@@ -383,7 +383,7 @@ const filteredUsers = users
                   Otkaži
                 </Button>
                 <Button type="submit" disabled={submitting}>
-                  {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                  {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                   Sačuvaj izmjene
                 </Button>
               </div>

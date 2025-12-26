@@ -7,7 +7,12 @@ import ba.unsa.etf.ts.course.models.Enrollment;
 import ba.unsa.etf.ts.course.repository.AttendanceRepository;
 import ba.unsa.etf.ts.course.repository.CourseSessionRepository;
 import ba.unsa.etf.ts.course.repository.EnrollmentRepository;
+import ba.unsa.etf.ts.course.repository.EnrollmentRepository;
 import ba.unsa.etf.ts.student.models.Student;
+import ba.unsa.etf.ts.user.models.User;
+import ba.unsa.etf.ts.professor.models.Professor;
+import ba.unsa.etf.ts.professor.repository.ProfessorRepository;
+import ba.unsa.etf.ts.course.repository.CourseRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -21,15 +26,21 @@ public class CourseSessionService {
 	private final CourseSessionRepository courseSessionRepository;
 	private final AttendanceRepository attendanceRepository;
 	private final EnrollmentRepository enrollmentRepository;
+	private final ProfessorRepository professorRepository;
+	private final CourseRepository courseRepository;
 
 	public CourseSessionService(
 			CourseSessionRepository courseSessionRepository,
 			AttendanceRepository attendanceRepository,
-			EnrollmentRepository enrollmentRepository
+			EnrollmentRepository enrollmentRepository,
+			ProfessorRepository professorRepository,
+			CourseRepository courseRepository
 	) {
 		this.courseSessionRepository = courseSessionRepository;
 		this.attendanceRepository = attendanceRepository;
 		this.enrollmentRepository = enrollmentRepository;
+		this.professorRepository = professorRepository;
+		this.courseRepository = courseRepository;
 	}
 
 	public CourseSession openSession(Course course, LocalDateTime sessionStartTime) {
@@ -107,5 +118,32 @@ public class CourseSessionService {
 
 	public List<CourseSession> findByCourse(Course course) {
 		return courseSessionRepository.findByCourse(course);
+	}
+
+	public void closeActiveSessionsForProfessor(User user) {
+		if (user == null || !"PROFESSOR".equals(user.getRole())) {
+			return;
+		}
+
+		Optional<Professor> professorOpt = professorRepository.findByUser(user);
+		if (professorOpt.isEmpty()) {
+			return;
+		}
+
+		Professor professor = professorOpt.get();
+		List<Course> courses = courseRepository.findByProfessor(professor);
+
+		for (Course course : courses) {
+			List<CourseSession> activeSessions = courseSessionRepository.findByCourseAndSessionEndTimeIsNull(course);
+			for (CourseSession session : activeSessions) {
+				// Re-use logic from public closeSession
+				session.setSessionEndTime(LocalDateTime.now());
+				CourseSession savedSession = courseSessionRepository.save(session);
+				markAbsentStudents(savedSession);
+			}
+		}
+	}
+	public List<CourseSession> findByCourseAndSessionEndTimeIsNull(Course course) {
+		return courseSessionRepository.findByCourseAndSessionEndTimeIsNull(course);
 	}
 }

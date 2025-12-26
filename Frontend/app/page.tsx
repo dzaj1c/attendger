@@ -37,8 +37,8 @@ export default function LoginPage() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
             <GraduationCap className="w-8 h-8 text-primary" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight mb-2">Sistem za evidenciju prisustva</h1>
-          <p className="text-muted-foreground">Prijavite se za pristup sistemu</p>
+          <h1 className="text-3xl font-bold tracking-tight mb-2">AttendGer</h1>
+          <p className="text-muted-foreground">Sistem za evidenciju prisustva</p>
         </div>
 
         <LoginForm />

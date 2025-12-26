@@ -131,6 +131,28 @@ public class ProfessorController {
 		}
 	}
 
+	@GetMapping(value = "/sessions/active")
+	public ResponseEntity<?> getActiveSessions() {
+		try {
+			Professor professor = getAuthenticatedProfessor();
+			List<Course> courses = courseService.findByProfessor(professor);
+			List<CourseSession> allActiveSessions = new java.util.ArrayList<>();
+
+			for (Course course : courses) {
+				allActiveSessions.addAll(courseSessionService.findByCourseAndSessionEndTimeIsNull(course));
+			}
+
+			List<CourseSessionDto> response = allActiveSessions.stream()
+					.map(CourseSessionDto::fromCourseSession)
+					.toList();
+
+			return ResponseEntity.ok(response);
+		} catch (RuntimeException e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(new ErrorResponse(e.getMessage()));
+		}
+	}
+
 	@GetMapping(value = "/sessions/{sessionId}/attendance")
 	public ResponseEntity<?> getSessionAttendance(@PathVariable Long sessionId) {
 		try {

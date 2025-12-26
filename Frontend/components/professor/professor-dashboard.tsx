@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { BookOpen, LogOut, User, Users, BarChart3, Loader2 } from "lucide-react"
+import { BookOpen, LogOut, User, Users, BarChart3, Loader2, Lock, GraduationCap } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { SessionManagement } from "@/components/professor/session-management"
 import { AttendanceReports } from "@/components/professor/attendance-reports"
@@ -14,6 +14,8 @@ import { professorAPI } from "@/lib/api"
 import { type Course } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/hooks/use-auth"
+
+import { UserMenu } from "@/components/user-menu"
 
 export function ProfessorDashboard() {
   const router = useRouter()
@@ -66,19 +68,13 @@ export function ProfessorDashboard() {
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-              <User className="w-5 h-5 text-primary" />
+          <div className="font-semibold text-xl flex items-center gap-2">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 mr-1">
+              <GraduationCap className="w-8 h-8 text-primary" />
             </div>
-            <div>
-              <h2 className="font-semibold">{user?.firstName} {user?.lastName}</h2>
-              <p className="text-sm text-muted-foreground">Profesor</p>
-            </div>
+            AttendGer
           </div>
-          <Button variant="ghost" size="sm" onClick={handleLogout}>
-            <LogOut className="w-4 h-4 mr-2" />
-            Odjava
-          </Button>
+          <UserMenu user={user} onLogout={handleLogout} />
         </div>
       </header>
 
