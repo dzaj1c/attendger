@@ -3,15 +3,17 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { authAPI } from "@/lib/api"
+import { useAuth } from "@/hooks/use-auth"
 import { useToast } from "@/hooks/use-toast"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Loader2, ArrowLeft } from "lucide-react"
+import { Loader2 } from "lucide-react"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 
 export default function ChangePasswordPage() {
 	const router = useRouter()
+	const { refreshUser } = useAuth()
 	const [currentPassword, setCurrentPassword] = useState("")
 	const [newPassword, setNewPassword] = useState("")
 	const [error, setError] = useState("")
@@ -28,7 +30,8 @@ export default function ChangePasswordPage() {
 		try {
 			await authAPI.changePassword({ currentPassword, newPassword })
 			toast({ title: 'Uspjeh', description: 'Lozinka uspješno promijenjena' })
-			setTimeout(() => router.push('/'), 800)
+			await refreshUser()
+			router.push('/')
 		} catch (err) {
 			const errorMsg = err instanceof Error ? err.message : 'Greška'
 			setError(errorMsg)
