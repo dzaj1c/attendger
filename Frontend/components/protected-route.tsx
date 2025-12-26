@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useEffect } from "react"
-import { useRouter } from "next/navigation"
+import { useRouter, usePathname } from "next/navigation"
 import { useAuth } from "@/hooks/use-auth"
 import { Loader2 } from "lucide-react"
 
@@ -13,11 +13,14 @@ interface ProtectedRouteProps {
 export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
     const { user, loading } = useAuth()
     const router = useRouter()
+    const pathname = usePathname()
 
     useEffect(() => {
         if (!loading) {
             if (!user) {
                 router.push("/")
+            } else if (user.mustChangePassword && pathname !== '/change-password') {
+                router.push("/change-password")
             } else if (allowedRoles && !allowedRoles.includes(user.role)) {
                 // Redirect to their own dashboard if they are on a route they aren't allowed on
                 if (user.role === "ADMINISTRATOR" || user.role === "DEVELOPER") {

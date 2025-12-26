@@ -70,7 +70,9 @@ public class UserService {
 		}
 
 		String encodedPassword = passwordEncoder.encode(password);
-		User createdUser = userRepository.save(new User(username, encodedPassword, firstName, lastName, email, role));
+		User user = new User(username, encodedPassword, firstName, lastName, email, role);
+		user.setMustChangePassword(true);
+		User createdUser = userRepository.save(user);
 
 		switch (role) {
 			case STUDENT -> studentRepository.save(new Student(createdUser, index));
