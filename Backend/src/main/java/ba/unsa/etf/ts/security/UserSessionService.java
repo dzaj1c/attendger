@@ -27,7 +27,7 @@ public class UserSessionService {
         return userSessionRepository.findBySessionId(sessionId);
     }
 
-    public void deleteByUser(User user) {
-        userSessionRepository.deleteByUser(user);
+    public void deleteByUserId(Long userId) {
+        userSessionRepository.deleteByUserId(userId);
     }
 }

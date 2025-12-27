@@ -58,15 +58,15 @@ public class StudentController {
 			User currentUser = (User) authentication.getPrincipal();
 
 			Student student = studentRepository.findByUser(currentUser)
-					.orElseThrow(() -> new RuntimeException("Student not found for current user"));
+					.orElseThrow(() -> new RuntimeException("Student nije pronađen za trenutnog korisnika"));
 
 			CourseSession session = courseSessionService.findBySessionCode(request.sessionCode())
-					.orElseThrow(() -> new RuntimeException("Invalid session code"));
+					.orElseThrow(() -> new RuntimeException("Neispravan sesijski kod"));
 
 			Course course = session.getCourse();
 			boolean isEnrolled = enrollmentService.isStudentEnrolled(student, course);
 			if (!isEnrolled) {
-				throw new RuntimeException("You are not enrolled in this course");
+				throw new RuntimeException("Niste upisani na ovaj kurs");
 			}
 
 			Attendance attendance = attendanceService.registerAttendance(student, session);
@@ -86,14 +86,14 @@ public class StudentController {
 			User currentUser = (User) authentication.getPrincipal();
 
 			Student student = studentRepository.findByUser(currentUser)
-					.orElseThrow(() -> new RuntimeException("Student not found for current user"));
+					.orElseThrow(() -> new RuntimeException("Student nije pronađen za trenutnog korisnika"));
 
 			Course course = courseService.findById(courseId)
-					.orElseThrow(() -> new RuntimeException("Course not found"));
+					.orElseThrow(() -> new RuntimeException("Kurs nije pronađen"));
 
 			boolean isEnrolled = enrollmentService.isStudentEnrolled(student, course);
 			if (!isEnrolled) {
-				throw new RuntimeException("You are not enrolled in this course");
+				throw new RuntimeException("Niste upisani na ovaj kurs");
 			}
 
 			List<Attendance> attendanceList = attendanceService.getAttendanceForStudentInCourse(student, course);
@@ -116,7 +116,7 @@ public class StudentController {
 			User currentUser = (User) authentication.getPrincipal();
 
 			Student student = studentRepository.findByUser(currentUser)
-					.orElseThrow(() -> new RuntimeException("Student profile not found"));
+					.orElseThrow(() -> new RuntimeException("Profil studenta nije pronađen"));
 
 			List<Course> enrolledCourses = enrollmentService.getEnrolledCoursesForStudent(student);
 

@@ -74,7 +74,6 @@ export function UserManagement({ users, loading, onRefresh }: UserManagementProp
         firstName: formData.firstName,
         lastName: formData.lastName,
         email: formData.email,
-        role: formData.role,
       })
       toast({
         title: "Uspjeh",
@@ -335,19 +334,6 @@ export function UserManagement({ users, loading, onRefresh }: UserManagementProp
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   required
                 />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-role">Uloga</Label>
-                <Select value={formData.role} onValueChange={(value) => setFormData({ ...formData, role: value as Role })}>
-                  <SelectTrigger id="edit-role">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="STUDENT">Student</SelectItem>
-                    <SelectItem value="PROFESSOR">Profesor</SelectItem>
-                    <SelectItem value="ADMINISTRATOR">Administrator</SelectItem>
-                  </SelectContent>
-                </Select>
               </div>
               <div className="flex gap-2 justify-end">
                 <Button type="button" variant="outline" onClick={() => { setEditOpen(false); setSelectedUser(null); resetForm() }}>

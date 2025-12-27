@@ -4,6 +4,7 @@ import ba.unsa.etf.ts.administrator.models.Administrator;
 import ba.unsa.etf.ts.administrator.repositories.AdministratorRepository;
 import ba.unsa.etf.ts.security.EmailService;
 import ba.unsa.etf.ts.security.PasswordGenerator;
+import ba.unsa.etf.ts.security.UserSessionService;
 import ba.unsa.etf.ts.user.models.Role;
 import ba.unsa.etf.ts.user.models.User;
 import ba.unsa.etf.ts.user.repository.UserRepository;
@@ -34,6 +35,7 @@ public class UserService {
 	private final EnrollmentService enrollmentService;
 	private final AttendanceService attendanceService;
 	private final EmailService emailService;
+	private final UserSessionService userSessionService;
 
 	public UserService(
 			UserRepository userRepository,
@@ -44,7 +46,8 @@ public class UserService {
 			CourseService courseService,
 			EnrollmentService enrollmentService,
 			AttendanceService attendanceService,
-			EmailService emailService
+			EmailService emailService,
+			UserSessionService userSessionService
 	) {
 		this.userRepository = userRepository;
 		this.studentRepository = studentRepository;
@@ -55,6 +58,7 @@ public class UserService {
 		this.enrollmentService = enrollmentService;
 		this.attendanceService = attendanceService;
 		this.emailService = emailService;
+		this.userSessionService = userSessionService;
 	}
 
 	public User createUser(
@@ -66,7 +70,7 @@ public class UserService {
 			Role role
 	) {
 		if (userRepository.existsByEmail(email)) {
-			throw new RuntimeException("Email already exists");
+			throw new RuntimeException("Email već postoji");
 		}
 
 		String encodedPassword = passwordEncoder.encode(password);
@@ -94,11 +98,11 @@ public class UserService {
 			User currentUser
 	) {
 		if (role == Role.ADMINISTRATOR && currentUser.getRole() != Role.DEVELOPER) {
-			throw new RuntimeException("Only developers can create administrator accounts");
+			throw new RuntimeException("Samo developeri mogu kreirati administratorske račune");
 		}
 
 		if (role == Role.DEVELOPER) {
-			throw new RuntimeException("Cannot create developer accounts");
+			throw new RuntimeException("Nije moguće kreirati developerske račune");
 		}
 
 		// Generate a random password
@@ -117,18 +121,19 @@ public class UserService {
 	public User updateUser(Long id, String firstName, String lastName, String email, Role role) {
 		Optional<User> userOpt = userRepository.findById(id);
 		if (userOpt.isEmpty()) {
-			throw new RuntimeException("User not found");
+			throw new RuntimeException("Korisnik nije pronađen");
 		}
 
 		User user = userOpt.get();
 
 		if (!user.getEmail().equals(email) && userRepository.existsByEmail(email)) {
-			throw new RuntimeException("Email already exists");
+			throw new RuntimeException("Email već postoji");
 		}
 
 		Role oldRole = user.getRole();
+		boolean roleChanged = oldRole != role;
 
-		if (oldRole != role) {
+		if (roleChanged) {
 			handleRoleChange(user, oldRole, role);
 		}
 
@@ -137,8 +142,14 @@ public class UserService {
 		user.setEmail(email);
 		user.setRole(role);
 
+		User savedUser = userRepository.saveAndFlush(user);
+		
+		// Delete sessions AFTER saving to ensure the new role is in the database
+		if (roleChanged) {
+			userSessionService.deleteByUserId(savedUser.getId());
+		}
 
-        return userRepository.save(user);
+        return savedUser;
 	}
 
 	private void handleRoleChange(User user, Role oldRole, Role newRole) {
@@ -154,7 +165,7 @@ public class UserService {
 				professorRepository.findByUser(user).ifPresent(professor -> {
 					List<Course> courses = courseService.findByProfessor(professor);
 					if (!courses.isEmpty()) {
-						throw new RuntimeException("Cannot change role: Professor is still assigned to courses.");
+						throw new RuntimeException("Nije moguće promijeniti rolu. Profesor je idalje dodijeljen kursevima.");
 					}
 					professorRepository.delete(professor);
 				});
@@ -168,7 +179,7 @@ public class UserService {
 			case STUDENT -> studentRepository.save(new Student(user, "DEFAULT_INDEX")); // You might need to handle the index
 			case PROFESSOR -> professorRepository.save(new Professor(user));
 			case ADMINISTRATOR -> administratorRepository.save(new Administrator(user));
-			case DEVELOPER -> throw new IllegalArgumentException("Cannot transition to Developer role");
+			case DEVELOPER -> throw new IllegalArgumentException("Nije moguć prelazak u developersku rolu");
 		}
 	}
 
@@ -176,28 +187,50 @@ public class UserService {
 	public User updateUserWithPermissionCheck(Long id, String firstName, String lastName, String email, Role role, User currentUser) {
 		Optional<User> userOpt = userRepository.findById(id);
 		if (userOpt.isEmpty()) {
-			throw new RuntimeException("User not found");
+			throw new RuntimeException("Korisnik nije pronađen");
 		}
 
 		User existingUser = userOpt.get();
 
 		if (role == Role.ADMINISTRATOR && currentUser.getRole() != Role.DEVELOPER) {
-			throw new RuntimeException("Only developers can edit administrator accounts");
+			throw new RuntimeException("Samo developeri mogu editovati administratorske račune");
 		}
 
 		if (role == Role.DEVELOPER) {
-			throw new RuntimeException("Cannot edit role to developer");
+			throw new RuntimeException("Rola se ne može promijeniti u developersku");
 		}
 
 		if (existingUser.getRole() == Role.DEVELOPER) {
-			throw new RuntimeException("Cannot edit developer accounts");
+			throw new RuntimeException("Nije moguće editovati developerske račune");
 		}
 
 		if (existingUser.getRole() == Role.ADMINISTRATOR && currentUser.getRole() != Role.DEVELOPER) {
-			throw new RuntimeException("Only developers can edit administrator accounts");
+			throw new RuntimeException("Samo developeri mogu editovati administratorske račune");
 		}
 
 		return updateUser(id, firstName, lastName, email, role);
+	}
+
+	@Transactional
+	public User updateUserBasicInfo(Long id, String firstName, String lastName, String email, User currentUser) {
+		Optional<User> userOpt = userRepository.findById(id);
+		if (userOpt.isEmpty()) {
+			throw new RuntimeException("Korisnik nije pronađen");
+		}
+
+		User existingUser = userOpt.get();
+
+		// Check permissions for editing
+		if (existingUser.getRole() == Role.DEVELOPER) {
+			throw new RuntimeException("Nije moguće editovati developerske račune");
+		}
+
+		if (existingUser.getRole() == Role.ADMINISTRATOR && currentUser.getRole() != Role.DEVELOPER) {
+			throw new RuntimeException("Samo developeri mogu editovati administratorske račune");
+		}
+
+		// Update only basic info, keep the same role
+		return updateUser(id, firstName, lastName, email, existingUser.getRole());
 	}
 
 	public Optional<User> findByEmail(String email) {
@@ -211,10 +244,11 @@ public class UserService {
 	public void deleteUser(Long id) {
 		Optional<User> userOpt = userRepository.findById(id);
 		if (userOpt.isEmpty()) {
-			throw new RuntimeException("User not found");
+			throw new RuntimeException("Korisnik nije pronađen");
 		}
 
 		User user = userOpt.get();
+		userSessionService.deleteByUserId(user.getId());
 
 		switch (user.getRole()) {
 			case STUDENT -> {
@@ -235,7 +269,7 @@ public class UserService {
 
 					List<Course> courses = courseService.findByProfessor(professor);
 					if (!courses.isEmpty()) {
-						throw new RuntimeException("Cannot delete professor that has existing courses. Please reassign or delete courses first.");
+						throw new RuntimeException("Nije moguće obrisati profesora koji ima postojeće kurseve. Prvo prerasporedite ili obrišite kurseve.");
 					}
 
 					professorRepository.delete(professor);
@@ -247,7 +281,7 @@ public class UserService {
 				adminOpt.ifPresent(administratorRepository::delete);
 				userRepository.delete(user);
 			}
-			case DEVELOPER -> throw new RuntimeException("Cannot delete developer accounts");
+			case DEVELOPER -> throw new RuntimeException("Nije moguće obrisati developerske račune");
 		}
 	}
 
@@ -255,21 +289,21 @@ public class UserService {
 	public void deleteUserWithPermissionCheck(Long id, User currentUser) {
 		Optional<User> userOpt = userRepository.findById(id);
 		if (userOpt.isEmpty()) {
-			throw new RuntimeException("User not found");
+			throw new RuntimeException("Korisnik nije pronađen");
 		}
 
 		User existingUser = userOpt.get();
 
 		if (existingUser.getRole() == Role.DEVELOPER) {
-			throw new RuntimeException("Cannot delete developer accounts");
+			throw new RuntimeException("Nije moguće obrisati developerske račune");
 		}
 
 		if (existingUser.getRole() == Role.ADMINISTRATOR && currentUser.getRole() != Role.DEVELOPER) {
-			throw new RuntimeException("Only developers can delete administrator accounts");
+			throw new RuntimeException("Samo developeri mogu obrisati administratorske račune");
 		}
 
 		if (existingUser.getId().equals(currentUser.getId())) {
-			throw new RuntimeException("Cannot delete your own account");
+			throw new RuntimeException("Ne možete obrisati sopstveni račun");
 		}
 
 		deleteUser(id);

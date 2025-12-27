@@ -61,7 +61,7 @@ public class ProfessorController {
 			User currentUser = (User) authentication.getPrincipal();
 
 			Professor professor = professorRepository.findByUser(currentUser)
-					.orElseThrow(() -> new RuntimeException("Professor not found for current user"));
+					.orElseThrow(() -> new RuntimeException("Profesor nije pronađen za trenutnog korisnika"));
 
 			List<Course> courses = courseService.findByProfessor(professor);
 
@@ -83,13 +83,13 @@ public class ProfessorController {
 			User currentUser = (User) authentication.getPrincipal();
 
 			Professor professor = professorRepository.findByUser(currentUser)
-					.orElseThrow(() -> new RuntimeException("Professor not found for current user"));
+					.orElseThrow(() -> new RuntimeException("Profesor nije pronađen za trenutnog korisnika"));
 
 			Course course = courseService.findById(courseId)
-					.orElseThrow(() -> new RuntimeException("Course not found"));
+					.orElseThrow(() -> new RuntimeException("Kurs nije pronađen"));
 
 			if (!course.getProfessor().equals(professor)) {
-				throw new RuntimeException("You can only open sessions for your own courses");
+				throw new RuntimeException("Možete otvoriti sesije samo za sopstvene kurseve");
 			}
 
 			CourseSession session = courseSessionService.openSession(
@@ -112,13 +112,13 @@ public class ProfessorController {
 			User currentUser = (User) authentication.getPrincipal();
 
 			Professor professor = professorRepository.findByUser(currentUser)
-					.orElseThrow(() -> new RuntimeException("Professor not found for current user"));
+					.orElseThrow(() -> new RuntimeException("Profesor nije pronađen za trenutnog korisnika"));
 
 			CourseSession existingSession = courseSessionService.findById(sessionId)
-					.orElseThrow(() -> new RuntimeException("Session not found"));
+					.orElseThrow(() -> new RuntimeException("Sesija nije pronađena"));
 
 			if (!existingSession.getCourse().getProfessor().equals(professor)) {
-				throw new RuntimeException("You can only close your own sessions");
+				throw new RuntimeException("Možete zatvoriti samo sopstvene sesije");
 			}
 
 			CourseSession closedSession = courseSessionService.closeSession(sessionId);
@@ -160,13 +160,13 @@ public class ProfessorController {
 			User currentUser = (User) authentication.getPrincipal();
 
 			Professor professor = professorRepository.findByUser(currentUser)
-					.orElseThrow(() -> new RuntimeException("Professor not found for current user"));
+					.orElseThrow(() -> new RuntimeException("Profesor nije pronađen za trenutnog korisnika"));
 
 			CourseSession session = courseSessionService.findById(sessionId)
-					.orElseThrow(() -> new RuntimeException("Session not found"));
+					.orElseThrow(() -> new RuntimeException("Sesija nije pronađena"));
 
 			if (!session.getCourse().getProfessor().equals(professor)) {
-				throw new RuntimeException("You can only view attendance for your own sessions");
+				throw new RuntimeException("Možete pregledati prisustvo samo za sopstvene sesije");
 			}
 
 			List<Attendance> attendanceList = attendanceService.getAttendanceForSession(session);
@@ -192,13 +192,13 @@ public class ProfessorController {
 			User currentUser = (User) authentication.getPrincipal();
 
 			Professor professor = professorRepository.findByUser(currentUser)
-					.orElseThrow(() -> new RuntimeException("Professor not found for current user"));
+					.orElseThrow(() -> new RuntimeException("Profesor nije pronađen za trenutnog korisnika"));
 
 			Attendance existingAttendance = attendanceService.findById(attendanceId)
-					.orElseThrow(() -> new RuntimeException("Attendance record not found"));
+					.orElseThrow(() -> new RuntimeException("Zapis o prisustvu nije pronađen"));
 
 			if (!existingAttendance.getCourseSession().getCourse().getProfessor().equals(professor)) {
-				throw new RuntimeException("You can only update attendance for your own sessions");
+				throw new RuntimeException("Možete ažurirati prisustvo samo za sopstvene sesije");
 			}
 
 			Attendance updatedAttendance = attendanceService.updateAttendanceStatus(attendanceId, request.present());
@@ -216,10 +216,10 @@ public class ProfessorController {
 		try {
 			Professor professor = getAuthenticatedProfessor();
 			Course course = courseService.findById(courseId)
-					.orElseThrow(() -> new RuntimeException("Course not found"));
+					.orElseThrow(() -> new RuntimeException("Kurs nije pronađen"));
 
 			if (!course.getProfessor().equals(professor)) {
-				throw new RuntimeException("Access denied: Not your course");
+				throw new RuntimeException("Pristup odbijen: Ovo nije vaš kurs");
 			}
 
 			return ResponseEntity.ok(enrollmentService.getEnrolledStudents(course));
@@ -233,10 +233,10 @@ public class ProfessorController {
 		try {
 			Professor professor = getAuthenticatedProfessor();
 			Course course = courseService.findById(courseId)
-					.orElseThrow(() -> new RuntimeException("Course not found"));
+					.orElseThrow(() -> new RuntimeException("Kurs nije pronađen"));
 
 			if (!course.getProfessor().equals(professor)) {
-				throw new RuntimeException("Access denied");
+				throw new RuntimeException("Pristup odbijen");
 			}
 
 			List<CourseSession> sessions = courseSessionService.findByCourse(course);
@@ -251,10 +251,10 @@ public class ProfessorController {
 		try {
 			Professor professor = getAuthenticatedProfessor();
 			Course course = courseService.findById(courseId)
-					.orElseThrow(() -> new RuntimeException("Course not found"));
+					.orElseThrow(() -> new RuntimeException("Kurs nije pronađen"));
 
 			if (!course.getProfessor().equals(professor)) {
-				throw new RuntimeException("Access denied");
+				throw new RuntimeException("Pristup odbijen");
 			}
 
 			return ResponseEntity.ok(attendanceService.generateCourseReport(course));
@@ -267,7 +267,7 @@ public class ProfessorController {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		User currentUser = (User) authentication.getPrincipal();
 		return professorRepository.findByUser(currentUser)
-				.orElseThrow(() -> new RuntimeException("Professor not found"));
+				.orElseThrow(() -> new RuntimeException("Profesor nije pronađen"));
 	}
 
 	public record UpdateAttendanceRequest(
