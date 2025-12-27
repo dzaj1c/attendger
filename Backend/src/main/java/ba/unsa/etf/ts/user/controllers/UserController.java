@@ -57,7 +57,7 @@ public class UserController {
                 .body(new ErrorResponse("Neispravan email ili lozinka"));
         }
 
-        userSessionService.deleteByUser(user);
+        userSessionService.deleteByUserId(user.getId());
         userSessionService.createSession(session.getId(), user, 30);
 
         UserDto userDto = UserDto.fromUser(user);
@@ -138,7 +138,7 @@ public class UserController {
             e.printStackTrace();
         }
 
-        userSessionService.deleteByUser(currentUser);
+        userSessionService.deleteByUserId(currentUser.getId());
 
         session.invalidate();
         SecurityContextHolder.getContext().setAuthentication(null);

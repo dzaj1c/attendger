@@ -72,8 +72,9 @@ public class AdminController {
 			UserDto response = UserDto.fromUser(user);
 			return ResponseEntity.status(HttpStatus.CREATED).body(response);
 		} catch (RuntimeException e) {
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-					.body(new ErrorResponse(e.getMessage()));
+			HttpStatus status = e.getMessage().contains("Samo developeri") || e.getMessage().contains("Nije moguće") ? 
+								HttpStatus.FORBIDDEN : HttpStatus.BAD_REQUEST;
+			return ResponseEntity.status(status).body(new ErrorResponse(e.getMessage()));
 		}
 	}
 
@@ -93,20 +94,20 @@ public class AdminController {
 			Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 			User currentUser = (User) authentication.getPrincipal();
 
-			User updatedUser = userService.updateUserWithPermissionCheck(
+			User updatedUser = userService.updateUserBasicInfo(
 					id,
 					request.firstName(),
 					request.lastName(),
 					request.email(),
-					request.role(),
 					currentUser
 			);
 
 			UserDto response = UserDto.fromUser(updatedUser);
 			return ResponseEntity.ok(response);
 		} catch (RuntimeException e) {
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-					.body(new ErrorResponse(e.getMessage()));
+			HttpStatus status = e.getMessage().contains("Samo developeri") || e.getMessage().contains("Nije moguće") ? 
+								HttpStatus.FORBIDDEN : HttpStatus.BAD_REQUEST;
+			return ResponseEntity.status(status).body(new ErrorResponse(e.getMessage()));
 		}
 	}
 
@@ -119,7 +120,9 @@ public class AdminController {
 			userService.deleteUserWithPermissionCheck(id, currentUser);
 			return ResponseEntity.noContent().build();
 		} catch (RuntimeException e) {
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+			HttpStatus status = e.getMessage().contains("Samo developeri") || e.getMessage().contains("Nije moguće") ? 
+								HttpStatus.FORBIDDEN : HttpStatus.BAD_REQUEST;
+			return ResponseEntity.status(status)
 					.body(new ErrorResponse(e.getMessage()));
 		}
 	}
@@ -128,7 +131,7 @@ public class AdminController {
 	public ResponseEntity<?> createCourse(@RequestBody CreateCourseRequest request) {
 		try {
 			Professor professor = professorRepository.findByUserId(request.professorId())
-					.orElseThrow(() -> new RuntimeException("Professor not found"));
+					.orElseThrow(() -> new RuntimeException("Profesor nije pronađen"));
 
 			Course course = courseService.createCourse(
 					request.name(),
@@ -158,7 +161,7 @@ public class AdminController {
 	public ResponseEntity<?> updateCourse(@PathVariable Long id, @RequestBody UpdateCourseRequest request) {
 		try {
 			Professor professor = professorRepository.findByUserId(request.professorId())
-					.orElseThrow(() -> new RuntimeException("Professor not found"));
+					.orElseThrow(() -> new RuntimeException("Profesor nije pronađen"));
 
 			Course updatedCourse = courseService.updateCourse(
 					id,
@@ -190,10 +193,10 @@ public class AdminController {
 	public ResponseEntity<?> enrollStudent(@RequestBody EnrollStudentRequest request) {
 		try {
 			Student student = studentRepository.findByUserId(request.studentId())
-					.orElseThrow(() -> new RuntimeException("Student not found"));
+					.orElseThrow(() -> new RuntimeException("Student nije pronađen"));
 
 			Course course = courseService.findById(request.courseId())
-					.orElseThrow(() -> new RuntimeException("Course not found"));
+					.orElseThrow(() -> new RuntimeException("Kurs nije pronađen"));
 
 			Enrollment enrollment = enrollmentService.enrollStudent(student, course);
 			return ResponseEntity.status(HttpStatus.CREATED).body(new EnrollmentResponse(
@@ -211,10 +214,10 @@ public class AdminController {
 	public ResponseEntity<?> unenrollStudent(@RequestBody UnenrollStudentRequest request) {
 		try {
 			Student student = studentRepository.findByUserId(request.studentId())
-					.orElseThrow(() -> new RuntimeException("Student not found"));
+					.orElseThrow(() -> new RuntimeException("Student nije pronađen"));
 
 			Course course = courseService.findById(request.courseId())
-					.orElseThrow(() -> new RuntimeException("Course not found"));
+					.orElseThrow(() -> new RuntimeException("Kurs nije pronađen"));
 
 			enrollmentService.unenrollStudent(student, course);
 			return ResponseEntity.noContent().build();
@@ -228,7 +231,7 @@ public class AdminController {
 	public ResponseEntity<?> getStudentEnrollments(@PathVariable Long studentId) {
 		try {
 			Student student = studentRepository.findById(studentId)
-					.orElseThrow(() -> new RuntimeException("Student not found"));
+					.orElseThrow(() -> new RuntimeException("Student nije pronađen"));
 
 			List<Enrollment> enrollments = enrollmentService.getStudentEnrollments(student);
 			List<CourseDto> courses = enrollments.stream()
@@ -238,7 +241,7 @@ public class AdminController {
 			return ResponseEntity.ok(courses);
 		} catch (RuntimeException e) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-					.body(new ErrorResponse("Failed to get student enrollments: " + e.getMessage()));
+					.body(new ErrorResponse("Greška pri dobavljanju upisa studenta: " + e.getMessage()));
 		}
 	}
 
@@ -246,7 +249,7 @@ public class AdminController {
 	public ResponseEntity<?> getCourseEnrollments(@PathVariable Long courseId) {
 		try {
 			Course course = courseService.findById(courseId)
-					.orElseThrow(() -> new RuntimeException("Course not found"));
+					.orElseThrow(() -> new RuntimeException("Kurs nije pronađen"));
 
 			List<Enrollment> enrollments = enrollmentService.getCourseEnrollments(course);
 			List<UserDto> students = enrollments.stream()
@@ -256,7 +259,7 @@ public class AdminController {
 			return ResponseEntity.ok(students);
 		} catch (RuntimeException e) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-					.body(new ErrorResponse("Failed to get course enrollments: " + e.getMessage()));
+					.body(new ErrorResponse("Greška pri dobavljanju upisa na kurs: " + e.getMessage()));
 		}
 	}
 
@@ -271,8 +274,7 @@ public class AdminController {
 	public record UpdateUserRequest(
 			String firstName,
 			String lastName,
-			String email,
-			Role role
+			String email
 	) {}
 
 	public record CreateCourseRequest(

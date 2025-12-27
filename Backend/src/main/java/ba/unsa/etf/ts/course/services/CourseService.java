@@ -28,11 +28,11 @@ public class CourseService {
 
 	public Course createCourse(String name, String code, Professor professor) {
 		if (courseRepository.existsByCode(code)) {
-			throw new RuntimeException("Course code already exists");
+			throw new RuntimeException("Šifra kursa već postoji");
 		}
 
 		if (courseRepository.existsByName(name)) {
-			throw new RuntimeException("Course name already exists");
+			throw new RuntimeException("Naziv kursa već postoji");
 		}
 
 		Course course = new Course(name, code, professor);
@@ -42,17 +42,17 @@ public class CourseService {
 	public Course updateCourse(Long id, String name, String code, Professor professor) {
 		Optional<Course> courseOpt = courseRepository.findById(id);
 		if (courseOpt.isEmpty()) {
-			throw new RuntimeException("Course not found");
+			throw new RuntimeException("Kurs nije pronađen");
 		}
 
 		Course course = courseOpt.get();
 
 		if (!course.getCode().equals(code) && courseRepository.existsByCode(code)) {
-			throw new RuntimeException("Course code already exists");
+			throw new RuntimeException("Šifra kursa već postoji");
 		}
 
 		if (!course.getName().equals(name) && courseRepository.existsByName(name)) {
-			throw new RuntimeException("Course name already exists");
+			throw new RuntimeException("Naziv kursa već postoji");
 		}
 
 		course.setName(name);
@@ -66,7 +66,7 @@ public class CourseService {
 	public void deleteCourse(Long id) {
 		Optional<Course> courseOpt = courseRepository.findById(id);
 		if (courseOpt.isEmpty()) {
-			throw new RuntimeException("Course not found");
+			throw new RuntimeException("Kurs nije pronađen");
 		}
 
 		courseSessionService.deleteSessionsByCourse(courseOpt.get());

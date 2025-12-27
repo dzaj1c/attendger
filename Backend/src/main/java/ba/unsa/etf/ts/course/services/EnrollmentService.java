@@ -21,7 +21,7 @@ public class EnrollmentService {
 
     public Enrollment enrollStudent(Student student, Course course) {
         if (enrollmentRepository.existsByStudentAndCourse(student, course)) {
-            throw new RuntimeException("Student is already enrolled in this course");
+            throw new RuntimeException("Student je već upisan na ovaj kurs");
         }
 
         Enrollment enrollment = new Enrollment(student, course);
@@ -31,7 +31,7 @@ public class EnrollmentService {
     public void unenrollStudent(Student student, Course course) {
         Optional<Enrollment> enrollmentOpt = enrollmentRepository.findByStudentAndCourse(student, course);
         if (enrollmentOpt.isEmpty()) {
-            throw new RuntimeException("Student is not enrolled in this course");
+            throw new RuntimeException("Student nije upisan na ovaj kurs");
         }
 
         enrollmentRepository.delete(enrollmentOpt.get());

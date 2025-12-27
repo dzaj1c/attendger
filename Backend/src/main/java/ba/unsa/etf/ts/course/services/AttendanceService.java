@@ -29,11 +29,11 @@ public class AttendanceService {
 
     public Attendance registerAttendance(Student student, CourseSession courseSession) {
         if (attendanceRepository.existsByStudentAndCourseSession(student, courseSession)) {
-            throw new RuntimeException("Attendance already registered for this session");
+            throw new RuntimeException("Prisustvo je već evidentirano za ovu sesiju");
         }
 
         if (courseSession.getSessionEndTime() != null) {
-            throw new RuntimeException("Cannot register attendance for closed sessions");
+            throw new RuntimeException("Nije moguće evidentirati prisustvo za zatvorene sesije");
         }
 
         Attendance attendance = new Attendance(student, courseSession, true);
@@ -47,7 +47,7 @@ public class AttendanceService {
     public Attendance updateAttendanceStatus(Long attendanceId, boolean present) {
         Optional<Attendance> attendanceOpt = attendanceRepository.findById(attendanceId);
         if (attendanceOpt.isEmpty()) {
-            throw new RuntimeException("Attendance record not found");
+            throw new RuntimeException("Zapis o prisustvu nije pronađen");
         }
 
         Attendance attendance = attendanceOpt.get();

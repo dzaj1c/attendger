@@ -53,12 +53,12 @@ public class CourseSessionService {
 	public CourseSession closeSession(Long sessionId) {
 		Optional<CourseSession> sessionOpt = courseSessionRepository.findById(sessionId);
 		if (sessionOpt.isEmpty()) {
-			throw new RuntimeException("Course session not found");
+			throw new RuntimeException("Sesija kursa nije pronađena");
 		}
 
 		CourseSession session = sessionOpt.get();
 		if (session.getSessionEndTime() != null) {
-			throw new RuntimeException("Session is already closed");
+			throw new RuntimeException("Sesija je već zatvorena");
 		}
 
 		session.setSessionEndTime(LocalDateTime.now());
