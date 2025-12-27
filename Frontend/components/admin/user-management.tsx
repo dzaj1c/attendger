@@ -27,8 +27,6 @@ export function UserManagement({ users, loading, onRefresh }: UserManagementProp
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [formData, setFormData] = useState({
-    username: "",
-    password: "",
     firstName: "",
     lastName: "",
     email: "",
@@ -42,8 +40,6 @@ export function UserManagement({ users, loading, onRefresh }: UserManagementProp
     try {
       setSubmitting(true)
       await userAPI.create({
-        username: formData.username,
-        password: formData.password,
         firstName: formData.firstName,
         lastName: formData.lastName,
         email: formData.email,
@@ -124,8 +120,6 @@ export function UserManagement({ users, loading, onRefresh }: UserManagementProp
   const handleEditUser = (user: User) => {
     setSelectedUser(user)
     setFormData({
-      username: user.username,
-      password: "",
       firstName: user.firstName,
       lastName: user.lastName,
       email: user.email,
@@ -137,8 +131,6 @@ export function UserManagement({ users, loading, onRefresh }: UserManagementProp
 
   const resetForm = () => {
     setFormData({
-      username: "",
-      password: "",
       firstName: "",
       lastName: "",
       email: "",
@@ -172,8 +164,7 @@ export function UserManagement({ users, loading, onRefresh }: UserManagementProp
     .filter((user) => user.role !== "DEVELOPER") // Exclude developers
     .filter((user) =>
       `${user.firstName} ${user.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.username.toLowerCase().includes(searchTerm.toLowerCase())
+      user.email.toLowerCase().includes(searchTerm.toLowerCase())
     )
 
   return (
@@ -198,15 +189,6 @@ export function UserManagement({ users, loading, onRefresh }: UserManagementProp
                   <DialogDescription>Unesite podatke za novog korisnika sistema</DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleCreateUser} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="username">Korisničko ime</Label>
-                    <Input
-                      id="username"
-                      value={formData.username}
-                      onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                      required
-                    />
-                  </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="firstName">Ime</Label>
@@ -261,16 +243,6 @@ export function UserManagement({ users, loading, onRefresh }: UserManagementProp
                       />
                     </div>
                   )}
-                  <div className="space-y-2">
-                    <Label htmlFor="password">Lozinka</Label>
-                    <Input
-                      id="password"
-                      type="password"
-                      value={formData.password}
-                      onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                      required
-                    />
-                  </div>
                   <div className="flex gap-2 justify-end">
                     <Button type="button" variant="outline" onClick={() => { setOpen(false); resetForm() }}>
                       Otkaži
@@ -307,7 +279,6 @@ export function UserManagement({ users, loading, onRefresh }: UserManagementProp
                   <div className="flex-1">
                     <h4 className="font-semibold">{user.firstName} {user.lastName}</h4>
                     <p className="text-sm text-muted-foreground">{user.email}</p>
-                    <p className="text-xs text-muted-foreground">@{user.username}</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <Badge variant="outline" className={getRoleBadge(user.role)}>

@@ -5,7 +5,6 @@ import ba.unsa.etf.ts.user.models.User;
 
 public record UserDto(
     Long id,
-    String username,
     String firstName,
     String lastName,
     String email,
@@ -16,7 +15,6 @@ public record UserDto(
     public static UserDto fromUser(User user) {
         return new UserDto(
             user.getId(),
-            user.getUsername(),
             user.getFirstName(),
             user.getLastName(),
             user.getEmail(),
@@ -28,7 +26,6 @@ public record UserDto(
     public static UserDto fromUserWithIndex(User user, String index) {
         return new UserDto(
             user.getId(),
-            user.getUsername(),
             user.getFirstName(),
             user.getLastName(),
             user.getEmail(),
