@@ -18,7 +18,7 @@ export function LoginForm() {
   const router = useRouter()
   const { login } = useAuth()
   const { toast } = useToast()
-  const [username, setUsername] = useState("")
+  const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
@@ -29,7 +29,7 @@ export function LoginForm() {
     setLoading(true)
 
     try {
-      const user = await authAPI.login({ username, password })
+      const user = await authAPI.login({ email, password })
       login(user)
 
       toast({
@@ -54,7 +54,7 @@ export function LoginForm() {
         router.push("/dashboard")
       }
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Neispravno korisničko ime ili lozinka";
+      const errorMessage = err instanceof Error ? err.message : "Neispravan email ili lozinka";
       setError(errorMessage)
       toast({
         title: "Greška",
@@ -75,12 +75,12 @@ export function LoginForm() {
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="username">Korisničko ime</Label>
+            <Label htmlFor="email">Email</Label>
             <Input
-              id="username"
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
               disabled={loading}
             />

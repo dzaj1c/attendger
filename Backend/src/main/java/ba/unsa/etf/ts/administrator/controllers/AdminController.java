@@ -61,8 +61,6 @@ public class AdminController {
 			User currentUser = (User) authentication.getPrincipal();
 
 			User user = userService.createUserWithPermissionCheck(
-					request.username(),
-					request.password(),
 					request.firstName(),
 					request.lastName(),
 					request.email(),
@@ -263,8 +261,6 @@ public class AdminController {
 	}
 
 	public record CreateUserRequest(
-			String username,
-			String password,
 			String firstName,
 			String lastName,
 			String email,

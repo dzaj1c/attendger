@@ -43,7 +43,6 @@ public class DeveloperAccInitializer implements CommandLineRunner {
             String encodedPassword = passwordEncoder.encode(defaultDeveloperPassword);
 
             User developerUser = new User(
-                "developer",
                 encodedPassword,
                 "System",
                 "Developer",
@@ -53,7 +52,7 @@ public class DeveloperAccInitializer implements CommandLineRunner {
 
             developerUser.setMustChangePassword(false);
             userRepository.save(developerUser);
-            LOGGER.info("Created default developer user with username: developer");
+            LOGGER.info("Created default developer user with email: {}", developerEmail);
         } else {
             LOGGER.info("Developer user already exists, skipping default user creation");
         }

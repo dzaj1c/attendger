@@ -44,17 +44,17 @@ public class UserController {
     @PostMapping(value = "/login", consumes = MediaType.APPLICATION_JSON_VALUE)
     @Transactional
     public ResponseEntity<?> login(@RequestBody LoginRequest request, HttpSession session) {
-        Optional<User> userOpt = userService.findByUsername(request.username());
+        Optional<User> userOpt = userService.findByEmail(request.email());
 
         if (userOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(new ErrorResponse("Neispravno korisničko ime ili lozinka"));
+                .body(new ErrorResponse("Neispravan email ili lozinka"));
         }
 
         User user = userOpt.get();
         if (!userService.validatePassword(user, request.password())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(new ErrorResponse("Neispravno korisničko ime ili lozinka"));
+                .body(new ErrorResponse("Neispravan email ili lozinka"));
         }
 
         userSessionService.deleteByUser(user);
@@ -161,7 +161,7 @@ public class UserController {
     }
 
     public record LoginRequest(
-        String username,
+        String email,
         String password
     ) {}
 

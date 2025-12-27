@@ -2,6 +2,8 @@ package ba.unsa.etf.ts.user.services;
 
 import ba.unsa.etf.ts.administrator.models.Administrator;
 import ba.unsa.etf.ts.administrator.repositories.AdministratorRepository;
+import ba.unsa.etf.ts.security.EmailService;
+import ba.unsa.etf.ts.security.PasswordGenerator;
 import ba.unsa.etf.ts.user.models.Role;
 import ba.unsa.etf.ts.user.models.User;
 import ba.unsa.etf.ts.user.repository.UserRepository;
@@ -31,6 +33,7 @@ public class UserService {
 	private final CourseService courseService;
 	private final EnrollmentService enrollmentService;
 	private final AttendanceService attendanceService;
+	private final EmailService emailService;
 
 	public UserService(
 			UserRepository userRepository,
@@ -40,7 +43,8 @@ public class UserService {
 			PasswordEncoder passwordEncoder,
 			CourseService courseService,
 			EnrollmentService enrollmentService,
-			AttendanceService attendanceService
+			AttendanceService attendanceService,
+			EmailService emailService
 	) {
 		this.userRepository = userRepository;
 		this.studentRepository = studentRepository;
@@ -50,10 +54,10 @@ public class UserService {
 		this.courseService = courseService;
 		this.enrollmentService = enrollmentService;
 		this.attendanceService = attendanceService;
+		this.emailService = emailService;
 	}
 
 	public User createUser(
-			String username,
 			String password,
 			String firstName,
 			String lastName,
@@ -61,16 +65,12 @@ public class UserService {
 			String index,
 			Role role
 	) {
-		if (userRepository.existsByUsername(username)) {
-			throw new RuntimeException("Username already exists");
-		}
-
 		if (userRepository.existsByEmail(email)) {
 			throw new RuntimeException("Email already exists");
 		}
 
 		String encodedPassword = passwordEncoder.encode(password);
-		User user = new User(username, encodedPassword, firstName, lastName, email, role);
+		User user = new User(encodedPassword, firstName, lastName, email, role);
 		user.setMustChangePassword(true);
 		User createdUser = userRepository.save(user);
 
@@ -86,8 +86,6 @@ public class UserService {
 
 	@Transactional
 	public User createUserWithPermissionCheck(
-			String username,
-			String password,
 			String firstName,
 			String lastName,
 			String email,
@@ -103,7 +101,16 @@ public class UserService {
 			throw new RuntimeException("Cannot create developer accounts");
 		}
 
-		return createUser(username, password, firstName, lastName, email, index, role);
+		// Generate a random password
+		String generatedPassword = PasswordGenerator.generatePassword();
+
+		// Create the user with the generated password
+		User user = createUser(generatedPassword, firstName, lastName, email, index, role);
+
+		// Send the password to the user via email
+		emailService.sendNewUserPassword(email, generatedPassword);
+
+		return user;
 	}
 
 	@Transactional
@@ -193,8 +200,8 @@ public class UserService {
 		return updateUser(id, firstName, lastName, email, role);
 	}
 
-	public Optional<User> findByUsername(String username) {
-		return userRepository.findByUsername(username);
+	public Optional<User> findByEmail(String email) {
+		return userRepository.findByEmail(email);
 	}
 
 	public List<User> findAll() {

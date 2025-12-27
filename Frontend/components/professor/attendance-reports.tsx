@@ -8,8 +8,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Download, Search, Loader2, Edit2, Check, X } from "lucide-react"
-import { professorAPI} from "@/lib/api"
-import {type Course, type StudentAttendanceReport, type Attendance } from "@/lib/types"
+import { professorAPI } from "@/lib/api"
+import { type Course, type StudentAttendanceReport, type Attendance } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { format } from "date-fns"
@@ -24,7 +24,7 @@ export function AttendanceReports({ courses }: AttendanceReportsProps) {
   const [searchTerm, setSearchTerm] = useState("")
   const [reports, setReports] = useState<StudentAttendanceReport[]>([])
   const [loading, setLoading] = useState(false)
-  
+
   // States for Editing Attendance
   const [editDialogOpen, setEditDialogOpen] = useState(false)
   const [targetStudentName, setTargetStudentName] = useState("")
@@ -60,19 +60,19 @@ export function AttendanceReports({ courses }: AttendanceReportsProps) {
     setTargetStudentName(`${report.firstName} ${report.lastName}`)
     setEditDialogOpen(true)
     setLoadingSessions(true)
-    
+
     try {
       // 1. Get all sessions for this course
       const sessions = await professorAPI.getCourseSessions(parseInt(selectedCourse))
-      
+
       // 2. For each session, get the attendance list and filter for this specific student
       // Note: In a production app, you'd ideally have an endpoint GET /attendance/student/{id}/course/{id}
       const sessionPromises = sessions.map(s => professorAPI.getSessionAttendance(s.id))
       const allAttendances = await Promise.all(sessionPromises)
-      
+
       const studentSpecificAttendance = allAttendances
         .flat()
-        .filter(a => a.student.username === report.studentIndex || (a.student.firstName === report.firstName && a.student.lastName === report.lastName))
+        .filter(a => a.student.index === report.studentIndex || (a.student.firstName === report.firstName && a.student.lastName === report.lastName))
 
       setStudentSessions(studentSpecificAttendance)
     } catch (err) {
@@ -85,15 +85,15 @@ export function AttendanceReports({ courses }: AttendanceReportsProps) {
   const handleToggleAttendance = async (attendanceId: number, currentStatus: boolean) => {
     try {
       await professorAPI.updateAttendanceStatus(attendanceId, { present: !currentStatus })
-      
+
       // Update local state for the dialog
-      setStudentSessions(prev => prev.map(a => 
+      setStudentSessions(prev => prev.map(a =>
         a.id === attendanceId ? { ...a, present: !currentStatus } : a
       ))
-      
+
       // Refresh the main report to update percentages
       fetchAttendanceReport(parseInt(selectedCourse))
-      
+
       toast({ title: "Ažurirano", description: "Status prisustva je promijenjen." })
     } catch (err) {
       toast({ title: "Greška", description: "Izmjena nije uspjela", variant: "destructive" })
@@ -142,19 +142,19 @@ export function AttendanceReports({ courses }: AttendanceReportsProps) {
               <Label>Pretraga</Label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input 
-                   className="pl-9" 
-                   placeholder="Ime studenta..." 
-                   value={searchTerm} 
-                   onChange={(e) => setSearchTerm(e.target.value)}
-                   disabled={!selectedCourse}
+                <Input
+                  className="pl-9"
+                  placeholder="Ime studenta..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  disabled={!selectedCourse}
                 />
               </div>
             </div>
           </div>
-          <Button 
-            variant="outline" 
-            onClick={downloadCSV} 
+          <Button
+            variant="outline"
+            onClick={downloadCSV}
             disabled={!selectedCourse || filteredReports.length === 0}
           >
             <Download className="w-4 h-4 mr-2" /> Preuzmi CSV
@@ -192,40 +192,40 @@ export function AttendanceReports({ courses }: AttendanceReportsProps) {
       </Card>
 
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-  <DialogContent>
-    <DialogHeader>
-      <DialogTitle>Detaljno prisustvo: {targetStudentName}</DialogTitle>
-    </DialogHeader>
-    {loadingSessions ? (
-      <div className="flex justify-center py-8">
-        <Loader2 className="animate-spin" />
-      </div>
-    ) : (
-      <div className="space-y-2">
-        {/* Added index (idx) to the map function */}
-        {studentSessions.map((att, idx) => (
-          <div key={att.id} className="flex justify-between items-center p-3 border rounded">
-            <div>
-              {/* Using idx + 1 for relative numbering */}
-              <span className="text-sm font-medium">Sesija #{idx + 1}</span>
-              <p className="text-xs text-muted-foreground">
-                {format(new Date(att.courseSession.sessionStartTime), "dd.MM.yyyy HH:mm")}
-              </p>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Detaljno prisustvo: {targetStudentName}</DialogTitle>
+          </DialogHeader>
+          {loadingSessions ? (
+            <div className="flex justify-center py-8">
+              <Loader2 className="animate-spin" />
             </div>
-            <Button 
-              size="sm" 
-              variant={att.present ? "default" : "outline"}
-              onClick={() => handleToggleAttendance(att.id, att.present)}
-            >
-              {att.present ? <Check className="w-4 h-4 mr-1"/> : <X className="w-4 h-4 mr-1"/>}
-              {att.present ? "Prisutan" : "Odsutan"}
-            </Button>
-          </div>
-        ))}
-      </div>
-    )}
-  </DialogContent>
-</Dialog>
+          ) : (
+            <div className="space-y-2">
+              {/* Added index (idx) to the map function */}
+              {studentSessions.map((att, idx) => (
+                <div key={att.id} className="flex justify-between items-center p-3 border rounded">
+                  <div>
+                    {/* Using idx + 1 for relative numbering */}
+                    <span className="text-sm font-medium">Sesija #{idx + 1}</span>
+                    <p className="text-xs text-muted-foreground">
+                      {format(new Date(att.courseSession.sessionStartTime), "dd.MM.yyyy HH:mm")}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant={att.present ? "default" : "outline"}
+                    onClick={() => handleToggleAttendance(att.id, att.present)}
+                  >
+                    {att.present ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
+                    {att.present ? "Prisutan" : "Odsutan"}
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

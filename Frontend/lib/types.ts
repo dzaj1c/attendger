@@ -3,7 +3,6 @@ export type Role = 'STUDENT' | 'PROFESSOR' | 'ADMINISTRATOR' | 'DEVELOPER';
 
 export interface User {
   id: number;
-  username: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -18,7 +17,6 @@ export interface Course {
   code: string;
   professor: {
     id: number;
-    username: string;
     firstName: string;
     lastName: string;
     email: string;
@@ -32,7 +30,7 @@ export interface EnrolledCourses {
   code: string;
   professor: {
     id: number;
-    user:User;
+    user: User;
   };
 }
 
@@ -53,13 +51,11 @@ export interface Attendance {
 }
 
 export interface LoginRequest {
-  username: string;
+  email: string;
   password: string;
 }
 
 export interface CreateUserRequest {
-  username: string;
-  password: string;
   firstName: string;
   lastName: string;
   email: string;
