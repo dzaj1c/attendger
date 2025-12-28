@@ -1,0 +1,13 @@
+app:
+  developer:
+    email: ${DEV_EMAIL}
+    default-password: ${DEV_PASSWORD}
+  cors:
+    allowed-origins: "http://localhost:3000"
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ts
+    username: ts
+    password: ts
+

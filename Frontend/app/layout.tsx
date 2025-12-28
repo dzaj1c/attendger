@@ -12,7 +12,6 @@ const _geistMono = Geist_Mono({ subsets: ["latin"] })
 export const metadata: Metadata = {
   title: "Sistem za evidenciju prisustva",
   description: "Univerzitet u Sarajevu - Elektrotehnički fakultet",
-  generator: "v0.app",
   icons: {
     icon: [
       {
