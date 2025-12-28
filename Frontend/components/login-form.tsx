@@ -8,11 +8,12 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { AlertCircle, Loader2 } from "lucide-react"
+import { Loader2 } from "lucide-react"
 import { authAPI } from "@/lib/api"
 import { useAuth } from "@/hooks/use-auth"
 import { useToast } from "@/hooks/use-toast"
+
+import Link from "next/link"
 
 export function LoginForm() {
   const router = useRouter()
@@ -87,7 +88,15 @@ export function LoginForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">Lozinka</Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="password">Lozinka</Label>
+              <Link
+                href="/password-reset/request"
+                className="text-xs text-muted-foreground hover:text-primary transition-colors duration-200"
+              >
+                Zaboravili ste lozinku?
+              </Link>
+            </div>
             <Input
               id="password"
               type="password"
