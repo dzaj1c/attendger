@@ -69,8 +69,8 @@ export function ProfessorDashboard() {
       <header className="border-b bg-card">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="font-semibold text-xl flex items-center gap-2">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 mr-1">
-              <GraduationCap className="w-8 h-8 text-primary" />
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 mr-1">
+              <GraduationCap className="w-7 h-7 text-primary" />
             </div>
             AttendGer
           </div>
