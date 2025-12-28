@@ -51,11 +51,7 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 						new UsernamePasswordAuthenticationToken(user, null, authorities);
 
 				SecurityContextHolder.getContext().setAuthentication(authentication);
-			} else {
-				SecurityContextHolder.getContext().setAuthentication(null);
 			}
-		} else {
-			SecurityContextHolder.getContext().setAuthentication(null);
 		}
 
 		filterChain.doFilter(request, response);
