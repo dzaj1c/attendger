@@ -1,7 +1,6 @@
 server:
   port: 9000
   shutdown: graceful
-  forward-headers-strategy: framework
 
 app:
   developer:
