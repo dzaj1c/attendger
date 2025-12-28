@@ -93,6 +93,7 @@ export function LoginForm() {
               <Link
                 href="/password-reset/request"
                 className="text-xs text-muted-foreground hover:text-primary transition-colors duration-200"
+                tabIndex={-1}
               >
                 Zaboravili ste lozinku?
               </Link>
