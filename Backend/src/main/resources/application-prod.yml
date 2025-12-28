@@ -13,7 +13,9 @@ app:
     default-password: ${DEV_PASSWORD}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
-
+  frontend:
+    url: ${APP_URL}
+    
 spring:
   datasource:
     url: ${DB_URL}
@@ -21,4 +23,5 @@ spring:
     password: ${DB_PASSWORD}
   mail:
     port: 587
+    
 
