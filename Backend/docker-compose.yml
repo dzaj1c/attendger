@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:18-alpine
+    ports:
+      - "5432:5432"
+    container_name: db
+    restart: "always"
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    deploy:
+      resources:
+        limits:
+          memory: 200M
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  backend:
+    image: ndzajic1/ts-back
+    container_name: backend
+    restart: always
+    ports:
+      - "9000:9000"
+    env_file:
+      - prod.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xmx350m -Xms256m
+    deploy:
+      resources:
+        limits:
+          memory: 700M
+    depends_on:
+      - db
+    networks:
+      - app-network
+
+volumes:
+  pgdata:
+
+networks:
+  app-network:
+    driver: bridge
